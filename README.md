@@ -9,7 +9,7 @@ Next.js storefront for multi-vendor marketplaces running on Kreezalid. Server-re
 | Framework | Next.js, App Router, React Server Components |
 | Language | TypeScript, strict mode |
 | Styling | Tailwind CSS |
-| API client | [`@kreezalid/sdk`](https://github.com/kreezalid/kreezalid-js), Front API namespace |
+| API client | [`@kreezalid/sdk`](https://github.com/kreezalid/kreezalid-sdk-js), Front API namespace |
 | Payments | Stripe.js and Stripe Elements |
 | i18n | English, French, German, Spanish |
 | Runtime | Node.js 20 or later |
