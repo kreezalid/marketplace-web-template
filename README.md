@@ -40,6 +40,7 @@ KREEZALID_STOREFRONT_KEY=sfk_...
 |----------|----------|---------|
 | `KREEZALID_MARKETPLACE_URL` | yes | Base URL of the marketplace. The Front API is served under `/front_api/v1`. |
 | `KREEZALID_STOREFRONT_KEY` | yes | Storefront key of the marketplace, sent in the `X-Storefront-Key` header of every call. Generated in the back office under Settings → API → Front API, once Kreezalid has opened the marketplace's Front API to external fronts. It is not a secret; on a marketplace on the Build plan, it also opens the Front API while the storefront stays closed to the public. |
+| `KREEZALID_SERVER_SECRET` | yes in production | Server secret of the marketplace (`sfs_…`), generated under Settings → API → Front API and shown once. The server sends it with each visitor's IP address (`X-Storefront-Secret`, `X-Storefront-Visitor-IP`), so that every visitor has their own rate limits and failed sign-ins. Without it, all visitors share the limits of the server's address. Keep it on the server: it is never sent to the browser. |
 | `SESSION_SECRET` | yes in production | Signs the session cookie. 32 random bytes or more. |
 
 The Stripe publishable key is not configured here: the checkout endpoint returns the one of the marketplace.
@@ -86,7 +87,7 @@ theme.config.ts        colors, logo, fonts
 
 ## Deploy
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/kreezalid/marketplace-web-template&env=KREEZALID_MARKETPLACE_URL,KREEZALID_STOREFRONT_KEY,SESSION_SECRET)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/kreezalid/marketplace-web-template&env=KREEZALID_MARKETPLACE_URL,KREEZALID_STOREFRONT_KEY,KREEZALID_SERVER_SECRET,SESSION_SECRET)
 
 Anywhere else, use the Docker image (Next.js standalone output):
 
@@ -95,6 +96,7 @@ docker build -t marketplace-web-template .
 docker run -p 3000:3000 \
   -e KREEZALID_MARKETPLACE_URL=https://acme.mykreezalid.com \
   -e KREEZALID_STOREFRONT_KEY=sfk_... \
+  -e KREEZALID_SERVER_SECRET=sfs_... \
   -e SESSION_SECRET="$(openssl rand -hex 32)" \
   marketplace-web-template
 ```
