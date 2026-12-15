@@ -1,6 +1,8 @@
 # Kreezalid marketplace web template
 
-Next.js storefront for multi-vendor marketplaces running on Kreezalid. Server-rendered TypeScript on the App Router, talking to the Kreezalid Front API through `@kreezalid/sdk`. Fork it, set one environment variable, deploy it on Vercel or as a Docker image.
+Next.js storefront for multi-vendor marketplaces running on Kreezalid. Server-rendered TypeScript on the App Router, talking to the Kreezalid Front API through `@kreezalid/sdk`. Fork it, set two environment variables, deploy it on Vercel or as a Docker image.
+
+> **Status: in preparation.** The template's code is not published yet, and some of the Front API endpoints it relies on are still being built: the public catalog (`GET /catalog/listings`), the token refresh (`POST /auth/refresh`) and the checkout calls (`POST /carts/{url_key}/checkout`, then `/checkout/confirm`). This README describes the template as it will ship. For what the Front API serves today, see the [Front API reference](https://developers.kreezalid.com/apis/front-api/).
 
 ## Stack
 
@@ -27,6 +29,7 @@ npm run dev
 ```sh
 # .env.local
 KREEZALID_MARKETPLACE_URL=https://acme.mykreezalid.com
+KREEZALID_STOREFRONT_KEY=sfk_...
 ```
 
 `http://localhost:3000` now renders the categories and latest listings of the marketplace. A 7-day trial marketplace works as a backend.
@@ -36,7 +39,7 @@ KREEZALID_MARKETPLACE_URL=https://acme.mykreezalid.com
 | Variable | Required | Purpose |
 |----------|----------|---------|
 | `KREEZALID_MARKETPLACE_URL` | yes | Base URL of the marketplace. The Front API is served under `/front_api/v1`. |
-| `KREEZALID_STOREFRONT_KEY` | Build plan only | Opens the Front API of a marketplace still closed to the public. Generated in the back office under Settings → Account → API access, sent as a request header, server-side only. |
+| `KREEZALID_STOREFRONT_KEY` | yes | Storefront key of the marketplace, sent in the `X-Storefront-Key` header of every call. Generated in the back office under Settings → API → Front API, once Kreezalid has opened the marketplace's Front API to external fronts. It is not a secret; on a marketplace on the Build plan, it also opens the Front API while the storefront stays closed to the public. |
 | `SESSION_SECRET` | yes in production | Signs the session cookie. 32 random bytes or more. |
 
 The Stripe publishable key is not configured here: the checkout endpoint returns the one of the marketplace.
@@ -57,7 +60,7 @@ Browser ──► Next.js server ──► Kreezalid Front API ──► Kreezal
 - **Money.** Amounts, fees, captures and refunds are computed by the platform. The template renders what the API returns and never computes a price.
 - **SEO.** Metadata, `sitemap.xml`, canonical URLs and `hreflang` per locale; every catalog page is readable with JavaScript disabled.
 
-Scope today: catalog, buyer account, cart, shipping, Stripe Connect payments with custom accounts, order history. Not covered yet: buyer–seller messaging, seller space, Stripe Standard and the other payment connectors, bookings.
+Scope at launch: catalog, buyer account, cart, shipping, Stripe Connect payments with custom accounts, order history. Not covered yet: buyer–seller messaging, seller space, Stripe Standard and the other payment connectors, bookings.
 
 ## Project layout
 
@@ -83,7 +86,7 @@ theme.config.ts        colors, logo, fonts
 
 ## Deploy
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/kreezalid/marketplace-web-template&env=KREEZALID_MARKETPLACE_URL,SESSION_SECRET)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/kreezalid/marketplace-web-template&env=KREEZALID_MARKETPLACE_URL,KREEZALID_STOREFRONT_KEY,SESSION_SECRET)
 
 Anywhere else, use the Docker image (Next.js standalone output):
 
@@ -91,6 +94,7 @@ Anywhere else, use the Docker image (Next.js standalone output):
 docker build -t marketplace-web-template .
 docker run -p 3000:3000 \
   -e KREEZALID_MARKETPLACE_URL=https://acme.mykreezalid.com \
+  -e KREEZALID_STOREFRONT_KEY=sfk_... \
   -e SESSION_SECRET="$(openssl rand -hex 32)" \
   marketplace-web-template
 ```
