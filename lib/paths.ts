@@ -24,13 +24,16 @@ function segment(id: number | undefined, label: string | null | undefined): stri
   return slug === '' ? String(id) : `${id}-${slug}`;
 }
 
+// The slug comes from the title, not from the API's `slug`: a search result is read from
+// the search index and a listing from the database, and their slugs can differ, while
+// both carry the same title. One slug per title saves a redirect on every click.
 export const paths = {
   home: (locale: Locale) => `/${locale}`,
   search: (locale: Locale) => `/${locale}/search`,
-  category: (locale: Locale, category: { id?: number; slug?: string | null; title?: string | null }) =>
-    `/${locale}/categories/${segment(category.id, category.slug || category.title)}`,
-  listing: (locale: Locale, listing: { id?: number; slug?: string | null; title?: string | null }) =>
-    `/${locale}/listings/${segment(listing.id, listing.slug || listing.title)}`,
+  category: (locale: Locale, category: { id?: number; title?: string | null }) =>
+    `/${locale}/categories/${segment(category.id, category.title)}`,
+  listing: (locale: Locale, listing: { id?: number; title?: string | null }) =>
+    `/${locale}/listings/${segment(listing.id, listing.title)}`,
   seller: (locale: Locale, seller: { id?: number; public_name?: string | null }) =>
     `/${locale}/sellers/${segment(seller.id, seller.public_name)}`,
 };

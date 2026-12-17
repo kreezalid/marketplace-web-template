@@ -60,7 +60,8 @@
     "reviewCount": "{count} reviews",
     "oneReview": "1 review",
     "answer": "Answer from {name}",
-    "about": "About"
+    "about": "About",
+    "metaDescription": "Listings and reviews of {name}."
   },
   "errors": {
     "notFoundTitle": "Page not found",

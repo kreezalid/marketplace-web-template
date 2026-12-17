@@ -60,7 +60,8 @@
     "reviewCount": "{count} avis",
     "oneReview": "1 avis",
     "answer": "Réponse de {name}",
-    "about": "À propos"
+    "about": "À propos",
+    "metaDescription": "Annonces et avis de {name}."
   },
   "errors": {
     "notFoundTitle": "Page introuvable",

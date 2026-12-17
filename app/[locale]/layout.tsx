@@ -19,6 +19,7 @@ export async function generateMetadata({ params }: LayoutProps<'/[locale]'>): Pr
     metadataBase: new URL(siteUrl()),
     title: { default: theme.name, template: `%s · ${theme.name}` },
     description: isLocale(locale) ? theme.tagline[locale] : undefined,
+    icons: { icon: theme.icon },
   };
 }
 

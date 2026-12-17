@@ -45,7 +45,8 @@ function ReviewItem({ review, locale, sellerName, t }: { review: Review; locale:
         )}
       </div>
       {Number.isFinite(note) && note > 0 && (
-        <p className="text-sm" aria-label={t('seller.rating', { rating: note })}>
+        <p className="text-sm">
+          <span className="sr-only">{t('seller.rating', { rating: note })}</span>
           <span aria-hidden="true" className="text-accent">
             {'★'.repeat(Math.round(note))}
             <span className="text-line">{'★'.repeat(5 - Math.round(note))}</span>
@@ -68,7 +69,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const path = paths.seller(locale, seller).slice(locale.length + 1);
   return {
     title: seller.public_name,
-    description: summary(seller.store?.description) || undefined,
+    description: summary(seller.store?.description) || getTranslator(locale)('seller.metaDescription', { name: seller.public_name ?? '' }),
     alternates: localeAlternates(locale, path),
   };
 }

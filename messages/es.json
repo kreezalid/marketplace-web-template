@@ -60,7 +60,8 @@
     "reviewCount": "{count} opiniones",
     "oneReview": "1 opinión",
     "answer": "Respuesta de {name}",
-    "about": "Acerca de"
+    "about": "Acerca de",
+    "metaDescription": "Anuncios y opiniones de {name}."
   },
   "errors": {
     "notFoundTitle": "Página no encontrada",

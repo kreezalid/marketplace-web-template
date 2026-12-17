@@ -19,6 +19,8 @@ export const theme = {
    * size it is drawn at in the header.
    */
   logo: null as { src: string; width: number; height: number } | null,
+  /** Browser tab icon, in `public/`. */
+  icon: '/favicon.svg',
   colors: {
     /** Text and dark surfaces. */
     ink: '#1a1524',

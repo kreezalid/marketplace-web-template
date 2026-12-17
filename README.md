@@ -53,7 +53,7 @@ Browser ──► Next.js server ──► Kreezalid Front API ──► Kreezal
 - **Money.** Prices are displayed as the API formats them (`formatted_price`). The template never computes a price.
 - **Content.** Listing and category texts are rendered as text, never as HTML, whatever the back office's editor stored.
 - **SEO.** Titles, descriptions, canonical URLs and `hreflang` links on every page, Product structured data on listing pages, `sitemap.xml` and `robots.txt`. Pages narrowed by a search or a filter are marked `noindex`. Every page is readable with JavaScript disabled.
-- **Languages.** Paths start with the locale (`/fr/categories/57150-tableware`); `proxy.ts` sends a path without one to the visitor's language, from `Accept-Language`. Interface strings are translated in `messages/`; listings and categories come in the marketplace's own language, category titles translated when the marketplace provides a translation.
+- **Languages.** Paths start with the locale (`/fr/categories/57150-arts-de-la-table`); `proxy.ts` sends a path without one to the visitor's language, from `Accept-Language`. Interface strings are translated in `messages/`; listings and categories come in the marketplace's own language, category titles translated when the marketplace provides a translation.
 
 ## Project layout
 
@@ -66,12 +66,12 @@ lib/catalog.ts         catalog reads, shared within a request
 lib/search-params.ts   query string of the filter form, to and from the API
 messages/              interface strings, one JSON file per locale
 proxy.ts               locale prefix on every path
-theme.config.ts        name, tagline, logo, colors, font
+theme.config.ts        name, tagline, logo, icon, colors, font
 ```
 
 ## Customizing
 
-`theme.config.ts` holds the store's name and tagline, the logo and the seven colors the pages use. Each color is a Tailwind color of the same name (`bg-accent`, `text-muted`), so a change there applies to every page. To add a language, add its JSON file to `messages/` and its code to `locales` in `lib/i18n.ts`.
+`theme.config.ts` holds the store's name and tagline, the logo, the browser tab icon and the seven colors the pages use. Each color is a Tailwind color of the same name (`bg-accent`, `text-muted`), so a change there applies to every page. To add a language, add its JSON file to `messages/` and its code to `locales` in `lib/i18n.ts`.
 
 ## Scripts
 

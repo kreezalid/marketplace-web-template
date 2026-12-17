@@ -60,7 +60,8 @@
     "reviewCount": "{count} Bewertungen",
     "oneReview": "1 Bewertung",
     "answer": "Antwort von {name}",
-    "about": "Über"
+    "about": "Über",
+    "metaDescription": "Angebote und Bewertungen von {name}."
   },
   "errors": {
     "notFoundTitle": "Seite nicht gefunden",

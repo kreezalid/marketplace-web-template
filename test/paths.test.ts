@@ -15,9 +15,9 @@ test('reads the identifier at the start of a segment', () => {
   assert.equal(idFromSegment('12abc'), null);
 });
 
-test('builds paths with the marketplace slug, or one made from the title', () => {
-  assert.equal(paths.listing('fr', { id: 12, slug: 'bol-en-gres', title: 'Bol' }), '/fr/listings/12-bol-en-gres');
-  assert.equal(paths.listing('en', { id: 12, slug: null, title: 'Speckled Bowl' }), '/en/listings/12-speckled-bowl');
+test('builds paths with a slug made from the title', () => {
+  assert.equal(paths.listing('fr', { id: 12, title: 'Bol en grès' }), '/fr/listings/12-bol-en-gres');
+  assert.equal(paths.listing('en', { id: 12, title: 'Speckled Bowl' }), '/en/listings/12-speckled-bowl');
   assert.equal(paths.category('de', { id: 5, title: '' }), '/de/categories/5');
   assert.equal(paths.seller('es', { id: 9, public_name: 'Studio Arca' }), '/es/sellers/9-studio-arca');
 });
