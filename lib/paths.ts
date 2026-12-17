@@ -36,6 +36,16 @@ export const paths = {
     `/${locale}/listings/${segment(listing.id, listing.title)}`,
   seller: (locale: Locale, seller: { id?: number; public_name?: string | null }) =>
     `/${locale}/sellers/${segment(seller.id, seller.public_name)}`,
+  cart: (locale: Locale) => `/${locale}/cart`,
+  account: (locale: Locale) => `/${locale}/account`,
+  signIn: (locale: Locale) => `/${locale}/sign-in`,
+  signUp: (locale: Locale) => `/${locale}/sign-up`,
+  forgotPassword: (locale: Locale) => `/${locale}/forgot-password`,
+  // The two pages the marketplace's account emails link to, once the site's address is set
+  // under its storefront key (Settings › API › Front API). The links carry no locale:
+  // proxy.ts sends them to the visitor's language.
+  resetPassword: (locale: Locale) => `/${locale}/reset-password`,
+  activateAccount: (locale: Locale) => `/${locale}/activate-account`,
 };
 
 /** The same page in another locale: `/fr/listings/12-bowl` → `/de/listings/12-bowl`. */

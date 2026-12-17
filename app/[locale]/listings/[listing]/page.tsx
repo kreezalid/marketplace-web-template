@@ -3,6 +3,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import { buttonClass, FormContext, FormMessages, inputClass } from '@/components/forms';
+import { addToCart } from '@/lib/actions';
 import { getCategories, getListing, searchCatalog } from '@/lib/catalog';
 import { categoryTrail } from '@/lib/categories';
 import { siteUrl } from '@/lib/config';
@@ -10,6 +12,7 @@ import type { Locale, Translate } from '@/lib/i18n';
 import { getTranslator } from '@/lib/messages';
 import { idFromSegment, paths } from '@/lib/paths';
 import { localeAlternates } from '@/lib/seo';
+import { formState } from '@/lib/page-messages';
 import { summary, toParagraphs } from '@/lib/text';
 
 type Props = PageProps<'/[locale]/listings/[listing]'>;
@@ -81,6 +84,43 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   };
 }
 
+/** Quantity, option when the listing has variants, and the button. Posted without JavaScript. */
+function AddToCart({ listing, locale, back, t }: { listing: CatalogListing; locale: Locale; back: string; t: Translate }) {
+  const variants = (listing.variants ?? []).filter((variant) => variant.id && variant.title && variant.quantity !== 0);
+  const soldOut = listing.settings?.stock_enabled && listing.quantity === 0;
+  if (soldOut || (listing.has_variants && variants.length === 0)) {
+    return null;
+  }
+  return (
+    <form action={addToCart} className="flex flex-wrap items-end gap-3">
+      <FormContext locale={locale} back={back} />
+      <input type="hidden" name="listing_id" value={listing.id} />
+      {variants.length > 0 && (
+        <label className="min-w-48 flex-1 text-sm">
+          <span className="mb-1 block font-medium">{t('listing.variant')}</span>
+          <select name="variant_id" required defaultValue="" className={inputClass}>
+            <option value="" disabled>
+              {t('listing.chooseVariant')}
+            </option>
+            {variants.map((variant) => (
+              <option key={variant.id} value={variant.id}>
+                {variant.title}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      <label className="text-sm">
+        <span className="mb-1 block font-medium">{t('listing.quantity')}</span>
+        <input type="number" name="quantity" min={1} defaultValue={1} required className={`${inputClass} w-20`} />
+      </label>
+      <button type="submit" className={buttonClass}>
+        {t('listing.addToCart')}
+      </button>
+    </form>
+  );
+}
+
 function Price({ listing, t }: { listing: CatalogListing; t: Translate }) {
   return (
     <p className="text-2xl font-semibold">
@@ -98,6 +138,7 @@ function Price({ listing, t }: { listing: CatalogListing; t: Translate }) {
 
 export default async function ListingPage(props: Props) {
   const { locale, segment, listing } = await load(props);
+  const { errorKey } = formState(await props.searchParams);
   const path = paths.listing(locale, listing);
   if (path !== `/${locale}/listings/${segment}`) {
     permanentRedirect(path);
@@ -115,7 +156,6 @@ export default async function ListingPage(props: Props) {
   const gallery = images(listing);
   const seller = listing.owner ?? listing.supplier ?? listing.user ?? null;
   const rows = attributeRows(listing, titles);
-  const variants = (listing.variants ?? []).filter((variant) => variant.title);
 
   return (
     <>
@@ -161,6 +201,9 @@ export default async function ListingPage(props: Props) {
             )}
           </header>
 
+          <FormMessages t={t} errorKey={errorKey} />
+          <AddToCart listing={listing} locale={locale} back={path} t={t} />
+
           {seller?.id && (
             <section className="flex items-center gap-3 rounded-lg border border-line bg-surface p-4">
               {seller.avatar && <img src={seller.avatar} alt="" width={48} height={48} className="h-12 w-12 rounded-full object-cover" />}
@@ -173,18 +216,6 @@ export default async function ListingPage(props: Props) {
             </section>
           )}
 
-          {variants.length > 0 && (
-            <section>
-              <h2 className="mb-2 text-lg font-semibold">{t('listing.options')}</h2>
-              <ul className="flex flex-wrap gap-2 text-sm">
-                {variants.map((variant) => (
-                  <li key={variant.id ?? variant.title} className="rounded-md border border-line bg-surface px-3 py-1">
-                    {variant.title}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
 
           {toParagraphs(listing.description).length > 0 && (
             <section>

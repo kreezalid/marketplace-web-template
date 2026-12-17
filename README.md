@@ -2,7 +2,7 @@
 
 Next.js storefront for multi-vendor marketplaces running on Kreezalid, for developers and agencies who want their own front. Server-rendered TypeScript on the App Router, talking to the Kreezalid Front API through `@kreezalid/sdk`. Point it at a marketplace with one environment variable and it renders its catalog.
 
-> **Status: in preparation.** The catalog is built: home page, categories, search with filters, listing pages, seller profiles and reviews. Sign-in, cart and checkout come next. Until the SDK is published on npm, the template is developed inside Kreezalid's main repository, and this README describes the template at that stage.
+> **Status: in preparation.** The catalog is built: home page, categories, search with filters, listing pages, seller profiles and reviews. Members sign up, sign in and reset their password; the cart holds listings from several sellers, with a delivery method per seller and a delivery address. Payment comes next. Until the SDK is published on npm, the template is developed inside Kreezalid's main repository, and this README describes the template at that stage.
 
 ## Stack
 
@@ -36,8 +36,16 @@ KREEZALID_MARKETPLACE_URL=https://acme.mykreezalid.com
 |----------|----------|---------|
 | `KREEZALID_MARKETPLACE_URL` | yes | Base URL of the marketplace. The Front API is served under `/front_api/v1`. |
 | `SITE_URL` | in production | Public address of this site, used in canonical URLs, `hreflang` links, the sitemap and `robots.txt`. On Vercel, the production domain is used when it is not set. |
-| `KREEZALID_STOREFRONT_KEY` | no | Storefront key of the marketplace (`sfk_…`), sent in the `X-Storefront-Key` header. Generated in the back office under Settings → API → Front API, once Kreezalid has opened the marketplace's Front API to external fronts. The public catalog works without it; signing members in will need it. On a marketplace on the Build plan, the key is what opens the Front API while the storefront stays closed to the public. |
-| `KREEZALID_SERVER_SECRET` | no | Server secret of the marketplace (`sfs_…`), shown once in the same screen. Sent with the key, it makes the catalog calls count against the key's own rate limit instead of the server's IP address. Kept on the server: it never reaches the browser. |
+| `KREEZALID_STOREFRONT_KEY` | for members | Storefront key of the marketplace (`sfk_…`), sent in the `X-Storefront-Key` header. Generated in the back office under Settings → API → Front API, once Kreezalid has opened the marketplace's Front API to external fronts. The public catalog works without it; signing members in needs it. On a marketplace on the Build plan, the key is what opens the Front API while the storefront stays closed to the public. |
+| `KREEZALID_SERVER_SECRET` | recommended | Server secret of the marketplace (`sfs_…`), shown once in the same screen. Sent with the key, it makes the calls count against the key's own rate limit instead of the server's IP address, and lets the API count each visitor apart (see `VISITOR_IP_HEADER`). Kept on the server: it never reaches the browser. |
+| `VISITOR_IP_HEADER` | behind a proxy | The header in which a proxy you trust writes the visitor's IP address, such as `x-real-ip`. With the server secret, the API then limits failed sign-ins per visitor rather than for the whole site. On Vercel, `x-forwarded-for` is used without this setting; elsewhere, without it, no address is sent. Never name a header the visitor can write themselves. |
+
+## Members, cart and delivery
+
+- **Sign-in.** Sign-up, sign-in, sign-out and password reset are server-rendered forms posted to [Server Actions](lib/actions.ts): they work without JavaScript, and a reload never posts twice. The member's tokens live in an `httpOnly` cookie of this site (`kz_session`): the page's scripts cannot read them.
+- **Tokens.** The Front API gives a one-hour access token and a refresh token. A page rendered on the server cannot set a cookie, so `proxy.ts` renews the tokens before they expire, on the request that comes in, and sends the new cookie with the response.
+- **Cart.** A visitor's cart is a guest cart; its key stays in an `httpOnly` cookie (`kz_cart`). When they sign up or sign in, the cart becomes theirs; a member who signs in again finds their open cart. Each seller's items form one order of the cart, with its own delivery method. Choosing the delivery method and the address needs an account, as on the hosted storefront.
+- **Account emails.** The password reset and account confirmation emails link to `/reset-password` and `/activate-account` on this site once its address is set under the storefront key, in Settings → API → Front API. Without it, they lead to the marketplace's own pages.
 
 ## Architecture
 
@@ -62,10 +70,12 @@ app/[locale]/          pages: home, search, categories, listings, sellers
 app/sitemap.ts         sitemap of the categories, listings and sellers
 components/            listing cards, search view and filters, pagination
 lib/kreezalid.ts       SDK client for the catalog, with the response cache
+lib/session.ts         SDK client of the visitor, over the session cookie
+lib/actions.ts         Server Actions: sign-in, cart, delivery, addresses
 lib/catalog.ts         catalog reads, shared within a request
 lib/search-params.ts   query string of the filter form, to and from the API
 messages/              interface strings, one JSON file per locale
-proxy.ts               locale prefix on every path
+proxy.ts               locale prefix on every path, renewal of the member's tokens
 theme.config.ts        name, tagline, logo, icon, colors, font
 ```
 

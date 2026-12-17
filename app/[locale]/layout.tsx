@@ -3,11 +3,13 @@ import { headers } from 'next/headers';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { CSSProperties } from 'react';
+import { getCart, itemCount } from '@/lib/cart';
 import { getCategories } from '@/lib/catalog';
 import { siteUrl } from '@/lib/config';
 import { isLocale, type Locale, locales, PATHNAME_HEADER } from '@/lib/i18n';
 import { getTranslator } from '@/lib/messages';
 import { paths, switchLocale } from '@/lib/paths';
+import { hasSession } from '@/lib/session';
 import { theme } from '@/theme.config';
 import '../globals.css';
 
@@ -29,7 +31,14 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
     notFound();
   }
   const t = getTranslator(locale);
-  const [categories, requestHeaders] = await Promise.all([getCategories(locale), headers()]);
+  const [categories, requestHeaders, signedIn, cart] = await Promise.all([
+    getCategories(locale),
+    headers(),
+    hasSession(),
+    // The header must not fail with the cart: without an answer, it shows no count.
+    getCart(locale).catch(() => null),
+  ]);
+  const count = itemCount(cart);
   const pathname = requestHeaders.get(PATHNAME_HEADER) ?? paths.home(locale);
 
   const style = Object.fromEntries([
@@ -64,6 +73,19 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
                 {t('nav.search')}
               </button>
             </form>
+            <nav aria-label={t('nav.account')} className="ml-auto flex items-center gap-4 text-sm sm:ml-0">
+              <Link href={signedIn ? paths.account(locale) : paths.signIn(locale)} className="hover:text-accent">
+                {signedIn ? t('nav.account') : t('nav.signIn')}
+              </Link>
+              <Link
+                href={paths.cart(locale)}
+                aria-label={count > 0 ? t('nav.cartCount', { count }) : t('nav.cart')}
+                className="flex items-center gap-1 font-medium hover:text-accent"
+              >
+                {t('nav.cart')}
+                {count > 0 && <span className="rounded-full bg-accent px-2 py-0.5 text-xs text-on-accent">{count}</span>}
+              </Link>
+            </nav>
           </div>
           {categories.length > 0 && (
             <nav aria-label={t('nav.categories')} className="mx-auto max-w-6xl overflow-x-auto px-4 pb-3">
