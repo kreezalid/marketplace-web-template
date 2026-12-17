@@ -19,23 +19,36 @@ export function siteUrl(): string {
 }
 
 /**
- * Headers that tell the Front API which front calls it. Without a storefront key, the
- * server's calls look like the marketplace's own pages, which is enough for the public
- * catalog; signing in (a member's token) needs the key.
+ * What tells the Front API which front calls: the storefront key, and the server secret
+ * when the site runs on a server it controls. Without a key, the server's calls look like
+ * the marketplace's own pages, which is enough for the public catalog; a member's token
+ * needs the key.
  */
-export function storefrontHeaders(): Record<string, string> {
-  const headers: Record<string, string> = {};
+export function storefrontOptions(): { storefrontKey?: string; serverSecret?: string } {
   const key = process.env.KREEZALID_STOREFRONT_KEY?.trim();
   const secret = process.env.KREEZALID_SERVER_SECRET?.trim();
-  if (key) {
-    headers['X-Storefront-Key'] = key;
+  return {
+    ...(key ? { storefrontKey: key } : {}),
+    // The secret goes with the key only: alone, the API ignores it.
+    ...(key && secret ? { serverSecret: secret } : {}),
+  };
+}
+
+/**
+ * The visitor's IP address, for the API to count their sign-in attempts and requests apart
+ * from other visitors'. It is read from a header only where a proxy you trust writes it:
+ * on Vercel, `x-forwarded-for`; elsewhere, the header named by `VISITOR_IP_HEADER`
+ * (`x-real-ip` behind most reverse proxies). Without one, every visitor shares the server's
+ * limits, which is safe but strict.
+ */
+export function visitorIp(header: (name: string) => string | null): string | undefined {
+  const name = process.env.VISITOR_IP_HEADER?.trim() || (process.env.VERCEL ? 'x-forwarded-for' : '');
+  if (name === '') {
+    return undefined;
   }
-  if (key && secret) {
-    // With the secret and no visitor address, the call counts against the storefront
-    // key's own limit instead of the limit of the server's IP address.
-    headers['X-Storefront-Secret'] = secret;
-  }
-  return headers;
+  // A proxy appends the address it saw: the first one is the visitor's.
+  const value = header(name)?.split(',')[0]?.trim();
+  return value ? value : undefined;
 }
 
 /** Seconds a catalog response is reused before the API is asked again. */
