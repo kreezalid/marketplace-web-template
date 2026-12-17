@@ -1,0 +1,73 @@
+{
+  "nav": {
+    "home": "Accueil",
+    "categories": "Catégories",
+    "search": "Rechercher",
+    "searchPlaceholder": "Rechercher sur la marketplace",
+    "language": "Langue",
+    "breadcrumb": "Fil d’Ariane"
+  },
+  "home": {
+    "categories": "Parcourir par catégorie",
+    "listings": "Annonces",
+    "browseAll": "Voir toutes les annonces"
+  },
+  "search": {
+    "title": "Recherche",
+    "titleFor": "Résultats pour « {q} »",
+    "results": "{count} résultats",
+    "result": "1 résultat",
+    "noResults": "Aucune annonce ne correspond à votre recherche.",
+    "clear": "Effacer les filtres",
+    "filters": "Filtres",
+    "apply": "Appliquer",
+    "subcategories": "Catégories",
+    "price": "Prix",
+    "min": "Min",
+    "max": "Max",
+    "kind": "Type d’offre",
+    "any": "Tous",
+    "yes": "Oui",
+    "no": "Non",
+    "sort": "Trier par",
+    "sortDefault": "Par défaut",
+    "sponsored": "Sponsorisé"
+  },
+  "pagination": {
+    "label": "Pages",
+    "previous": "Précédente",
+    "next": "Suivante",
+    "page": "Page {page} sur {count}"
+  },
+  "listing": {
+    "soldBy": "Vendu par",
+    "description": "Description",
+    "details": "Caractéristiques",
+    "options": "Options disponibles",
+    "originalPrice": "Prix d’origine",
+    "inStock": "En stock",
+    "outOfStock": "Épuisé",
+    "images": "Images",
+    "category": "Catégorie",
+    "visitShop": "Voir toutes ses annonces"
+  },
+  "seller": {
+    "listings": "Annonces",
+    "noListings": "Ce vendeur n’a aucune annonce en ligne.",
+    "reviews": "Avis",
+    "noReviews": "Aucun avis pour le moment.",
+    "rating": "{rating} sur 5",
+    "reviewCount": "{count} avis",
+    "oneReview": "1 avis",
+    "answer": "Réponse de {name}",
+    "about": "À propos"
+  },
+  "errors": {
+    "notFoundTitle": "Page introuvable",
+    "notFoundText": "Cette page n’existe pas, ou l’annonce n’est plus en ligne.",
+    "backHome": "Retour à l’accueil",
+    "errorTitle": "Une erreur est survenue",
+    "errorText": "La marketplace n’a pas répondu. Réessayez dans un instant.",
+    "retry": "Réessayer"
+  }
+}

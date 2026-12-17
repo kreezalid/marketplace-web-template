@@ -1,0 +1,42 @@
+import type { Locale } from './i18n.ts';
+
+/** `Décoration & Linge` → `decoration-linge`. */
+export function slugify(text: string | null | undefined): string {
+  return (text ?? '')
+    .normalize('NFKD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+/**
+ * The identifier at the start of a path segment such as `476771-speckled-bowl`. The slug
+ * after it is for people and search engines; pages redirect a wrong one to the right one.
+ */
+export function idFromSegment(segment: string): number | null {
+  const match = /^(\d{1,15})(?:-|$)/.exec(decodeURIComponent(segment));
+  return match ? Number(match[1]) : null;
+}
+
+function segment(id: number | undefined, label: string | null | undefined): string {
+  const slug = slugify(label);
+  return slug === '' ? String(id) : `${id}-${slug}`;
+}
+
+export const paths = {
+  home: (locale: Locale) => `/${locale}`,
+  search: (locale: Locale) => `/${locale}/search`,
+  category: (locale: Locale, category: { id?: number; slug?: string | null; title?: string | null }) =>
+    `/${locale}/categories/${segment(category.id, category.slug || category.title)}`,
+  listing: (locale: Locale, listing: { id?: number; slug?: string | null; title?: string | null }) =>
+    `/${locale}/listings/${segment(listing.id, listing.slug || listing.title)}`,
+  seller: (locale: Locale, seller: { id?: number; public_name?: string | null }) =>
+    `/${locale}/sellers/${segment(seller.id, seller.public_name)}`,
+};
+
+/** The same page in another locale: `/fr/listings/12-bowl` → `/de/listings/12-bowl`. */
+export function switchLocale(pathname: string, locale: Locale): string {
+  const [, , ...rest] = pathname.split('/');
+  return `/${[locale, ...rest].join('/')}`.replace(/\/$/, '') || `/${locale}`;
+}

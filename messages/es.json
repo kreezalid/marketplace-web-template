@@ -1,0 +1,73 @@
+{
+  "nav": {
+    "home": "Inicio",
+    "categories": "Categorías",
+    "search": "Buscar",
+    "searchPlaceholder": "Buscar en el marketplace",
+    "language": "Idioma",
+    "breadcrumb": "Ruta de navegación"
+  },
+  "home": {
+    "categories": "Explorar por categoría",
+    "listings": "Anuncios",
+    "browseAll": "Ver todos los anuncios"
+  },
+  "search": {
+    "title": "Búsqueda",
+    "titleFor": "Resultados para «{q}»",
+    "results": "{count} resultados",
+    "result": "1 resultado",
+    "noResults": "Ningún anuncio coincide con su búsqueda.",
+    "clear": "Quitar todos los filtros",
+    "filters": "Filtros",
+    "apply": "Aplicar",
+    "subcategories": "Categorías",
+    "price": "Precio",
+    "min": "Mín.",
+    "max": "Máx.",
+    "kind": "Tipo de oferta",
+    "any": "Todos",
+    "yes": "Sí",
+    "no": "No",
+    "sort": "Ordenar por",
+    "sortDefault": "Predeterminado",
+    "sponsored": "Patrocinado"
+  },
+  "pagination": {
+    "label": "Páginas",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "page": "Página {page} de {count}"
+  },
+  "listing": {
+    "soldBy": "Vendido por",
+    "description": "Descripción",
+    "details": "Características",
+    "options": "Opciones disponibles",
+    "originalPrice": "Precio original",
+    "inStock": "En stock",
+    "outOfStock": "Agotado",
+    "images": "Imágenes",
+    "category": "Categoría",
+    "visitShop": "Ver todos sus anuncios"
+  },
+  "seller": {
+    "listings": "Anuncios",
+    "noListings": "Este vendedor no tiene ningún anuncio en línea.",
+    "reviews": "Opiniones",
+    "noReviews": "Todavía no hay opiniones.",
+    "rating": "{rating} de 5",
+    "reviewCount": "{count} opiniones",
+    "oneReview": "1 opinión",
+    "answer": "Respuesta de {name}",
+    "about": "Acerca de"
+  },
+  "errors": {
+    "notFoundTitle": "Página no encontrada",
+    "notFoundText": "Esta página no existe, o el anuncio ya no está en línea.",
+    "backHome": "Volver al inicio",
+    "errorTitle": "Se ha producido un error",
+    "errorText": "El marketplace no ha respondido. Vuelva a intentarlo en un momento.",
+    "retry": "Reintentar"
+  }
+}

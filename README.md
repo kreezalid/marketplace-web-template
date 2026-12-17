@@ -1,0 +1,98 @@
+# Kreezalid marketplace web template
+
+Next.js storefront for multi-vendor marketplaces running on Kreezalid, for developers and agencies who want their own front. Server-rendered TypeScript on the App Router, talking to the Kreezalid Front API through `@kreezalid/sdk`. Point it at a marketplace with one environment variable and it renders its catalog.
+
+> **Status: in preparation.** The catalog is built: home page, categories, search with filters, listing pages, seller profiles and reviews. Sign-in, cart and checkout come next. Until the SDK is published on npm, the template is developed inside Kreezalid's main repository, and this README describes the template at that stage.
+
+## Stack
+
+| Layer | Choice |
+|-------|--------|
+| Framework | Next.js 16, App Router, React Server Components |
+| Language | TypeScript, strict mode |
+| Styling | Tailwind CSS 4 |
+| API client | [`@kreezalid/sdk`](https://github.com/kreezalid/kreezalid-sdk-js), Front API namespace |
+| i18n | English, French, German, Spanish |
+| Runtime | Node.js 20.9 or later |
+
+## Quick start
+
+```sh
+cp .env.example .env.local
+npm install
+npm run dev
+```
+
+```sh
+# .env.local
+KREEZALID_MARKETPLACE_URL=https://acme.mykreezalid.com
+```
+
+`http://localhost:3000` redirects to the visitor's language and renders the categories and listings of the marketplace. A 7-day trial marketplace works as a backend.
+
+## Environment variables
+
+| Variable | Required | Purpose |
+|----------|----------|---------|
+| `KREEZALID_MARKETPLACE_URL` | yes | Base URL of the marketplace. The Front API is served under `/front_api/v1`. |
+| `SITE_URL` | in production | Public address of this site, used in canonical URLs, `hreflang` links, the sitemap and `robots.txt`. On Vercel, the production domain is used when it is not set. |
+| `KREEZALID_STOREFRONT_KEY` | no | Storefront key of the marketplace (`sfk_…`), sent in the `X-Storefront-Key` header. Generated in the back office under Settings → API → Front API, once Kreezalid has opened the marketplace's Front API to external fronts. The public catalog works without it; signing members in will need it. On a marketplace on the Build plan, the key is what opens the Front API while the storefront stays closed to the public. |
+| `KREEZALID_SERVER_SECRET` | no | Server secret of the marketplace (`sfs_…`), shown once in the same screen. Sent with the key, it makes the catalog calls count against the key's own rate limit instead of the server's IP address. Kept on the server: it never reaches the browser. |
+
+## Architecture
+
+```
+Browser ──► Next.js server ──► Kreezalid Front API ──► Kreezalid platform
+            (Server Components)                       (catalog, search engine,
+                                                        categories, reviews)
+```
+
+- **Catalog.** Every page is rendered on the server from the public catalog endpoints (`GET /catalog/listings`, `GET /catalog/listings/{id}`), the categories, the member directory and the reviews, with no token and no admin key. Search, filters, facets and sort options come from the marketplace's own search engine, so a page lists the same listings, in the same order, as the hosted storefront.
+- **Filters.** The filter panel is a plain `GET` form whose fields `lib/search-params.ts` reads back: it works without JavaScript, and every filtered page has its own address.
+- **Caching.** Catalog responses are the same for every visitor: Next.js keeps each one for 60 seconds (`CATALOG_REVALIDATE` in `lib/config.ts`).
+- **Money.** Prices are displayed as the API formats them (`formatted_price`). The template never computes a price.
+- **Content.** Listing and category texts are rendered as text, never as HTML, whatever the back office's editor stored.
+- **SEO.** Titles, descriptions, canonical URLs and `hreflang` links on every page, Product structured data on listing pages, `sitemap.xml` and `robots.txt`. Pages narrowed by a search or a filter are marked `noindex`. Every page is readable with JavaScript disabled.
+- **Languages.** Paths start with the locale (`/fr/categories/57150-tableware`); `proxy.ts` sends a path without one to the visitor's language, from `Accept-Language`. Interface strings are translated in `messages/`; listings and categories come in the marketplace's own language, category titles translated when the marketplace provides a translation.
+
+## Project layout
+
+```
+app/[locale]/          pages: home, search, categories, listings, sellers
+app/sitemap.ts         sitemap of the categories, listings and sellers
+components/            listing cards, search view and filters, pagination
+lib/kreezalid.ts       SDK client for the catalog, with the response cache
+lib/catalog.ts         catalog reads, shared within a request
+lib/search-params.ts   query string of the filter form, to and from the API
+messages/              interface strings, one JSON file per locale
+proxy.ts               locale prefix on every path
+theme.config.ts        name, tagline, logo, colors, font
+```
+
+## Customizing
+
+`theme.config.ts` holds the store's name and tagline, the logo and the seven colors the pages use. Each color is a Tailwind color of the same name (`bg-accent`, `text-muted`), so a change there applies to every page. To add a language, add its JSON file to `messages/` and its code to `locales` in `lib/i18n.ts`.
+
+## Scripts
+
+| Command | Does |
+|---------|------|
+| `npm run dev` | Dev server with hot reload |
+| `npm run build` | Production build; it needs no marketplace, pages are rendered on request |
+| `npm start` | Serves the production build |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | Route types, then `tsc --noEmit` |
+| `npm test` | Unit tests, with the Node.js test runner |
+
+## Documentation
+
+- [Front API reference](https://developers.kreezalid.com/apis/front-api/)
+- [Build a headless storefront](https://developers.kreezalid.com/guides/headless-storefront/)
+
+## Contributing
+
+Issues and pull requests are welcome. The template is developed in Kreezalid's main repository and mirrored here: the team carries a merged pull request over, with you as its author.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

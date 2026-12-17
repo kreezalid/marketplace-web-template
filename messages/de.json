@@ -1,0 +1,73 @@
+{
+  "nav": {
+    "home": "Startseite",
+    "categories": "Kategorien",
+    "search": "Suchen",
+    "searchPlaceholder": "Auf dem Marktplatz suchen",
+    "language": "Sprache",
+    "breadcrumb": "Brotkrümelnavigation"
+  },
+  "home": {
+    "categories": "Nach Kategorie stöbern",
+    "listings": "Angebote",
+    "browseAll": "Alle Angebote ansehen"
+  },
+  "search": {
+    "title": "Suche",
+    "titleFor": "Ergebnisse für „{q}“",
+    "results": "{count} Ergebnisse",
+    "result": "1 Ergebnis",
+    "noResults": "Kein Angebot entspricht Ihrer Suche.",
+    "clear": "Alle Filter entfernen",
+    "filters": "Filter",
+    "apply": "Anwenden",
+    "subcategories": "Kategorien",
+    "price": "Preis",
+    "min": "Min.",
+    "max": "Max.",
+    "kind": "Angebotsart",
+    "any": "Alle",
+    "yes": "Ja",
+    "no": "Nein",
+    "sort": "Sortieren nach",
+    "sortDefault": "Standard",
+    "sponsored": "Gesponsert"
+  },
+  "pagination": {
+    "label": "Seiten",
+    "previous": "Zurück",
+    "next": "Weiter",
+    "page": "Seite {page} von {count}"
+  },
+  "listing": {
+    "soldBy": "Verkauft von",
+    "description": "Beschreibung",
+    "details": "Merkmale",
+    "options": "Verfügbare Varianten",
+    "originalPrice": "Ursprünglicher Preis",
+    "inStock": "Auf Lager",
+    "outOfStock": "Ausverkauft",
+    "images": "Bilder",
+    "category": "Kategorie",
+    "visitShop": "Alle Angebote dieses Verkäufers"
+  },
+  "seller": {
+    "listings": "Angebote",
+    "noListings": "Dieser Verkäufer hat kein Angebot online.",
+    "reviews": "Bewertungen",
+    "noReviews": "Noch keine Bewertung.",
+    "rating": "{rating} von 5",
+    "reviewCount": "{count} Bewertungen",
+    "oneReview": "1 Bewertung",
+    "answer": "Antwort von {name}",
+    "about": "Über"
+  },
+  "errors": {
+    "notFoundTitle": "Seite nicht gefunden",
+    "notFoundText": "Diese Seite existiert nicht, oder das Angebot ist nicht mehr online.",
+    "backHome": "Zur Startseite",
+    "errorTitle": "Ein Fehler ist aufgetreten",
+    "errorText": "Der Marktplatz hat nicht geantwortet. Bitte versuchen Sie es gleich noch einmal.",
+    "retry": "Erneut versuchen"
+  }
+}

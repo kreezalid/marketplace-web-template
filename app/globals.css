@@ -1,0 +1,23 @@
+@import 'tailwindcss';
+
+/* The values come from theme.config.ts, written into the page by app/[locale]/layout.tsx. */
+@theme inline {
+  --color-ink: var(--theme-ink);
+  --color-muted: var(--theme-muted);
+  --color-paper: var(--theme-paper);
+  --color-surface: var(--theme-surface);
+  --color-line: var(--theme-line);
+  --color-accent: var(--theme-accent);
+  --color-on-accent: var(--theme-on-accent);
+  --font-sans: var(--theme-font);
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}

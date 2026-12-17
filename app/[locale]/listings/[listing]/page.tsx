@@ -1,0 +1,222 @@
+import type { CatalogListing } from '@kreezalid/sdk/front';
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound, permanentRedirect } from 'next/navigation';
+import { Breadcrumbs } from '@/components/breadcrumbs';
+import { getCategories, getListing, searchCatalog } from '@/lib/catalog';
+import { categoryTrail } from '@/lib/categories';
+import { siteUrl } from '@/lib/config';
+import type { Locale, Translate } from '@/lib/i18n';
+import { getTranslator } from '@/lib/messages';
+import { idFromSegment, paths } from '@/lib/paths';
+import { localeAlternates } from '@/lib/seo';
+import { summary, toParagraphs } from '@/lib/text';
+
+type Props = PageProps<'/[locale]/listings/[listing]'>;
+
+async function load(props: Props) {
+  const { locale: raw, listing: segment } = await props.params;
+  const locale = raw as Locale;
+  const id = idFromSegment(segment);
+  if (id === null) {
+    notFound();
+  }
+  return { locale, segment, listing: await getListing(locale, id) };
+}
+
+function images(listing: CatalogListing): { src: string; alt: string }[] {
+  const medias = (listing.medias ?? [])
+    .filter((media) => media.media_type === 'image' && media.src)
+    .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
+    .map((media) => ({ src: media.src as string, alt: media.alt ?? '' }));
+  if (medias.length === 0 && listing.cover) {
+    return [{ src: listing.cover, alt: listing.title ?? '' }];
+  }
+  return medias;
+}
+
+/** Attribute values as text, labelled with the titles of the marketplace's filters when it has them. */
+function attributeRows(listing: CatalogListing, titles: Map<string, string>): { label: string; value: string }[] {
+  return Object.entries(listing.attributes ?? {})
+    .map(([alias, value]) => {
+      const values = (Array.isArray(value) ? value : [value]).filter((item) => item !== null && item !== '' && typeof item !== 'object');
+      const fallback = alias.replace(/[_-]+/g, ' ');
+      return { label: titles.get(alias) ?? fallback.charAt(0).toUpperCase() + fallback.slice(1), value: values.map(String).join(', ') };
+    })
+    .filter((row) => row.value !== '');
+}
+
+function productJsonLd(listing: CatalogListing, url: string) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: listing.title,
+    description: summary(listing.description, 500),
+    image: images(listing).map((image) => image.src),
+    sku: listing.sku ?? undefined,
+    offers:
+      listing.price !== null && listing.price !== undefined && listing.currency
+        ? {
+            '@type': 'Offer',
+            url,
+            price: String(listing.price),
+            priceCurrency: listing.currency,
+            availability:
+              listing.quantity === 0 ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
+            seller: listing.owner?.public_name ? { '@type': 'Organization', name: listing.owner.public_name } : undefined,
+          }
+        : undefined,
+  };
+}
+
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const { locale, listing } = await load(props);
+  const path = paths.listing(locale, listing).slice(locale.length + 1);
+  const description = summary(listing.description);
+  return {
+    title: listing.title,
+    description: description || undefined,
+    alternates: localeAlternates(locale, path),
+    openGraph: { title: listing.title, description: description || undefined, images: listing.cover ? [listing.cover] : undefined },
+  };
+}
+
+function Price({ listing, t }: { listing: CatalogListing; t: Translate }) {
+  return (
+    <p className="text-2xl font-semibold">
+      {listing.formatted_price}
+      {listing.price_unit && <span className="ml-1 text-base font-normal text-muted">/ {listing.price_unit}</span>}
+      {listing.original_price && (
+        <s className="ml-3 text-base font-normal text-muted">
+          <span className="sr-only">{t('listing.originalPrice')} </span>
+          {listing.original_price}
+        </s>
+      )}
+    </p>
+  );
+}
+
+export default async function ListingPage(props: Props) {
+  const { locale, segment, listing } = await load(props);
+  const path = paths.listing(locale, listing);
+  if (path !== `/${locale}/listings/${segment}`) {
+    permanentRedirect(path);
+  }
+
+  const t = getTranslator(locale);
+  const categoryId = listing.category?.id;
+  // The category's filters name the attributes in the marketplace's own words.
+  const [tree, facets] = await Promise.all([
+    getCategories(locale),
+    categoryId ? searchCatalog(locale, { category_id: categoryId, limit: 1 }).then((result) => result.facets) : undefined,
+  ]);
+  const titles = new Map((facets?.attributes ?? []).map((facet) => [facet.alias, facet.title]));
+  const trail = categoryId ? categoryTrail(tree, categoryId) : [];
+  const gallery = images(listing);
+  const seller = listing.owner ?? listing.supplier ?? listing.user ?? null;
+  const rows = attributeRows(listing, titles);
+  const variants = (listing.variants ?? []).filter((variant) => variant.title);
+
+  return (
+    <>
+      <Breadcrumbs
+        t={t}
+        items={[
+          { label: t('nav.home'), href: paths.home(locale) },
+          ...trail.map((category) => ({ label: category.title ?? '', href: paths.category(locale, category) })),
+          { label: listing.title ?? '' },
+        ]}
+      />
+      <article className="grid gap-8 md:grid-cols-2">
+        <section aria-label={t('listing.images')} className="space-y-3">
+          {gallery[0] && (
+            <img
+              src={gallery[0].src}
+              alt={gallery[0].alt || (listing.title ?? '')}
+              width={800}
+              height={800}
+              fetchPriority="high"
+              className="aspect-square w-full rounded-lg border border-line bg-line object-cover"
+            />
+          )}
+          {gallery.length > 1 && (
+            <ul className="grid grid-cols-4 gap-3">
+              {gallery.slice(1).map((image) => (
+                <li key={image.src}>
+                  <a href={image.src}>
+                    <img src={image.src} alt={image.alt} width={200} height={200} loading="lazy" className="aspect-square w-full rounded-md border border-line object-cover" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <div className="space-y-6">
+          <header className="space-y-3">
+            <h1 className="text-3xl font-semibold tracking-tight">{listing.title}</h1>
+            <Price listing={listing} t={t} />
+            {typeof listing.quantity === 'number' && listing.settings?.stock_enabled && (
+              <p className="text-sm text-muted">{listing.quantity > 0 ? t('listing.inStock') : t('listing.outOfStock')}</p>
+            )}
+          </header>
+
+          {seller?.id && (
+            <section className="flex items-center gap-3 rounded-lg border border-line bg-surface p-4">
+              {seller.avatar && <img src={seller.avatar} alt="" width={48} height={48} className="h-12 w-12 rounded-full object-cover" />}
+              <div className="text-sm">
+                <p className="text-muted">{t('listing.soldBy')}</p>
+                <Link href={paths.seller(locale, seller)} className="font-medium text-accent hover:underline">
+                  {seller.public_name}
+                </Link>
+              </div>
+            </section>
+          )}
+
+          {variants.length > 0 && (
+            <section>
+              <h2 className="mb-2 text-lg font-semibold">{t('listing.options')}</h2>
+              <ul className="flex flex-wrap gap-2 text-sm">
+                {variants.map((variant) => (
+                  <li key={variant.id ?? variant.title} className="rounded-md border border-line bg-surface px-3 py-1">
+                    {variant.title}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {toParagraphs(listing.description).length > 0 && (
+            <section>
+              <h2 className="mb-2 text-lg font-semibold">{t('listing.description')}</h2>
+              <div className="space-y-3 leading-relaxed whitespace-pre-line">
+                {toParagraphs(listing.description).map((paragraph, index) => (
+                  <p key={index}>{paragraph}</p>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {rows.length > 0 && (
+            <section>
+              <h2 className="mb-2 text-lg font-semibold">{t('listing.details')}</h2>
+              <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+                {rows.map((row) => (
+                  <div key={row.label} className="contents">
+                    <dt className="text-muted">{row.label}</dt>
+                    <dd>{row.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
+        </div>
+      </article>
+      <script
+        type="application/ld+json"
+        // JSON.stringify does not escape `<`: a title holding `</script>` would close the tag.
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd(listing, `${siteUrl()}${path}`)).replace(/</g, '\\u003c') }}
+      />
+    </>
+  );
+}

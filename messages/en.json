@@ -1,0 +1,73 @@
+{
+  "nav": {
+    "home": "Home",
+    "categories": "Categories",
+    "search": "Search",
+    "searchPlaceholder": "Search the marketplace",
+    "language": "Language",
+    "breadcrumb": "Breadcrumb"
+  },
+  "home": {
+    "categories": "Shop by category",
+    "listings": "Listings",
+    "browseAll": "Browse all listings"
+  },
+  "search": {
+    "title": "Search",
+    "titleFor": "Results for “{q}”",
+    "results": "{count} results",
+    "result": "1 result",
+    "noResults": "No listing matches your search.",
+    "clear": "Clear all filters",
+    "filters": "Filters",
+    "apply": "Apply",
+    "subcategories": "Categories",
+    "price": "Price",
+    "min": "Min",
+    "max": "Max",
+    "kind": "Type of offer",
+    "any": "Any",
+    "yes": "Yes",
+    "no": "No",
+    "sort": "Sort by",
+    "sortDefault": "Default",
+    "sponsored": "Sponsored"
+  },
+  "pagination": {
+    "label": "Pages",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {page} of {count}"
+  },
+  "listing": {
+    "soldBy": "Sold by",
+    "description": "Description",
+    "details": "Details",
+    "options": "Available options",
+    "originalPrice": "Original price",
+    "inStock": "In stock",
+    "outOfStock": "Out of stock",
+    "images": "Images",
+    "category": "Category",
+    "visitShop": "See all their listings"
+  },
+  "seller": {
+    "listings": "Listings",
+    "noListings": "This seller has no listing online.",
+    "reviews": "Reviews",
+    "noReviews": "No review yet.",
+    "rating": "{rating} out of 5",
+    "reviewCount": "{count} reviews",
+    "oneReview": "1 review",
+    "answer": "Answer from {name}",
+    "about": "About"
+  },
+  "errors": {
+    "notFoundTitle": "Page not found",
+    "notFoundText": "This page does not exist, or the listing is no longer online.",
+    "backHome": "Back to the home page",
+    "errorTitle": "Something went wrong",
+    "errorText": "The marketplace did not answer. Try again in a moment.",
+    "retry": "Try again"
+  }
+}
