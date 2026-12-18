@@ -143,15 +143,17 @@
     "useAddress": "Usar esta dirección",
     "chosenAddress": "Se entrega en",
     "newAddress": "Añadir una dirección",
-    "paymentNext": "El pago es el siguiente paso.",
-    "deliveryChosen": "Envío: {method}, {price}"
+    "deliveryChosen": "Envío: {method}, {price}",
+    "checkout": "Ir al pago",
+    "signInToPay": "Inicia sesión para pagar."
   },
   "account": {
     "title": "Su cuenta",
     "addresses": "Sus direcciones",
     "noAddresses": "Todavía no hay ninguna dirección guardada.",
     "delete": "Eliminar",
-    "add": "Guardar la dirección"
+    "add": "Guardar la dirección",
+    "seeOrders": "Ver tus pedidos"
   },
   "address": {
     "description": "Nombre de esta dirección (opcional)",
@@ -164,5 +166,82 @@
     "city": "Ciudad",
     "country": "País",
     "mobile": "Teléfono móvil"
+  },
+  "checkout": {
+    "title": "Pago",
+    "toPay": "A pagar",
+    "change": "Cambiar",
+    "blocked": "Antes de pagar:",
+    "backToCart": "Volver a la cesta",
+    "fixFirst": "Resuelve los puntos anteriores en tu cesta y vuelve para pagar.",
+    "acceptTerms": "He leído y acepto los términos y condiciones",
+    "sellerTerms": "Acepto las condiciones de venta de {seller}.",
+    "readTerms": "Leerlas",
+    "message": "Mensaje para los vendedores (opcional)",
+    "nothingToPay": "Nada que pagar: el pedido se realiza sin tarjeta.",
+    "placeOrder": "Realizar el pedido",
+    "card": "Tarjeta",
+    "pay": "Pagar {amount}",
+    "paying": "Pago en curso…",
+    "javascript": "El pago con tarjeta necesita JavaScript. Actívalo y vuelve a cargar la página.",
+    "cardPrivacy": "Los datos de tu tarjeta van directamente a Stripe, el proveedor de pagos: este sitio nunca los ve.",
+    "blockers": {
+      "cart_empty": "Tu cesta está vacía.",
+      "checkout_not_started": "El pago no se ha iniciado. Inténtalo de nuevo.",
+      "payment_in_progress": "Hay un pago de esta cesta en curso. Espera un momento y vuelve a cargar la página.",
+      "own_listing": "No puedes comprar tu propio anuncio. Quítalo de la cesta.",
+      "seller_not_ready": "Un vendedor de tu cesta aún no puede recibir pedidos. Quita sus artículos de la cesta.",
+      "listing_unavailable": "Un anuncio de tu cesta ya no está a la venta. Quítalo de la cesta.",
+      "insufficient_quantity": "No queda stock suficiente para una línea de tu cesta. Reduce la cantidad.",
+      "address_missing": "Elige una dirección de entrega en tu cesta.",
+      "shipping_country": "Un método de envío no entrega en tu dirección. Elige otro método u otra dirección.",
+      "mixed_collection": "Un pedido se recoge en dos tiendas del vendedor. Divídelo en dos cestas.",
+      "capture_at_checkout": "Este pedido solo se puede pagar en el sitio del marketplace.",
+      "payment_unavailable": "Este marketplace no acepta pagos con tarjeta en este sitio."
+    },
+    "errors": {
+      "accept_terms": "Acepta los términos y condiciones para pagar.",
+      "accept_seller_terms": "Acepta las condiciones de venta de cada vendedor para pagar.",
+      "checkout_blocked": "Tu cesta ha cambiado. Revisa los puntos indicados y vuelve a pagar.",
+      "card_declined": "La tarjeta ha sido rechazada. No se ha cobrado nada: prueba con otra tarjeta.",
+      "payment_incomplete": "El pago no se ha completado. No se ha cobrado nada: inténtalo de nuevo.",
+      "payment_in_progress": "Hay un pago de esta cesta en curso. Espera un momento e inténtalo de nuevo.",
+      "service_unavailable": "El pago no está disponible ahora mismo. Inténtalo de nuevo en un momento.",
+      "rate_limited": "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.",
+      "generic": "El pago no se ha realizado. No se ha cobrado nada: inténtalo de nuevo."
+    }
+  },
+  "complete": {
+    "title": "Gracias por tu pedido",
+    "placed": "Tu pedido está realizado. Hemos enviado la confirmación a {email}.",
+    "seeOrders": "Ver tus pedidos"
+  },
+  "orders": {
+    "title": "Tus pedidos",
+    "empty": "Todavía no has realizado ningún pedido.",
+    "back": "Todos tus pedidos",
+    "number": "Pedido {number}",
+    "placedOn": "Realizado el {date}",
+    "quantity": "Cantidad: {quantity}",
+    "held": "El importe está retenido en tu tarjeta. Se cobra cuando el vendedor acepta el pedido.",
+    "tracking": "Número de seguimiento: {number}",
+    "handDelivery": "Código de entrega en mano: {code}",
+    "message": "Tu mensaje al vendedor",
+    "status": {
+      "draft": "No realizado",
+      "pending": "Pago en curso",
+      "new": "Esperando al vendedor",
+      "accepted": "Aceptado",
+      "service_provided": "Servicio prestado",
+      "shipped": "Enviado",
+      "customer_confirmed": "Recibido",
+      "supplier_confirmed": "Confirmado por el vendedor",
+      "declined": "Rechazado",
+      "completed": "Completado",
+      "failed": "Pago fallido",
+      "canceled": "Cancelado",
+      "error": "Error",
+      "unknown": "En curso"
+    }
   }
 }

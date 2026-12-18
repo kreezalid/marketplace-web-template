@@ -143,15 +143,17 @@
     "useAddress": "Diese Adresse verwenden",
     "chosenAddress": "Geliefert an",
     "newAddress": "Adresse hinzufügen",
-    "paymentNext": "Die Zahlung ist der nächste Schritt.",
-    "deliveryChosen": "Versand: {method}, {price}"
+    "deliveryChosen": "Versand: {method}, {price}",
+    "checkout": "Zur Zahlung",
+    "signInToPay": "Melden Sie sich an, um zu bezahlen."
   },
   "account": {
     "title": "Ihr Konto",
     "addresses": "Ihre Adressen",
     "noAddresses": "Noch keine gespeicherte Adresse.",
     "delete": "Löschen",
-    "add": "Adresse speichern"
+    "add": "Adresse speichern",
+    "seeOrders": "Ihre Bestellungen ansehen"
   },
   "address": {
     "description": "Name dieser Adresse (optional)",
@@ -164,5 +166,82 @@
     "city": "Ort",
     "country": "Land",
     "mobile": "Mobiltelefon"
+  },
+  "checkout": {
+    "title": "Zahlung",
+    "toPay": "Zu zahlen",
+    "change": "Ändern",
+    "blocked": "Vor dem Bezahlen:",
+    "backToCart": "Zurück zum Warenkorb",
+    "fixFirst": "Klären Sie die Punkte oben in Ihrem Warenkorb und kommen Sie dann zum Bezahlen zurück.",
+    "acceptTerms": "Ich habe die Allgemeinen Geschäftsbedingungen gelesen und akzeptiere sie",
+    "sellerTerms": "Ich akzeptiere die Verkaufsbedingungen von {seller}.",
+    "readTerms": "Lesen",
+    "message": "Nachricht an die Verkäufer (optional)",
+    "nothingToPay": "Nichts zu bezahlen: Die Bestellung wird ohne Karte aufgegeben.",
+    "placeOrder": "Bestellung aufgeben",
+    "card": "Karte",
+    "pay": "{amount} bezahlen",
+    "paying": "Zahlung läuft…",
+    "javascript": "Die Kartenzahlung benötigt JavaScript. Aktivieren Sie es und laden Sie die Seite neu.",
+    "cardPrivacy": "Ihre Kartendaten gehen direkt an Stripe, den Zahlungsdienstleister: Diese Website sieht sie nie.",
+    "blockers": {
+      "cart_empty": "Ihr Warenkorb ist leer.",
+      "checkout_not_started": "Die Zahlung wurde nicht gestartet. Versuchen Sie es erneut.",
+      "payment_in_progress": "Eine Zahlung dieses Warenkorbs läuft. Warten Sie einen Moment und laden Sie die Seite neu.",
+      "own_listing": "Sie können Ihr eigenes Angebot nicht kaufen. Entfernen Sie es aus dem Warenkorb.",
+      "seller_not_ready": "Ein Verkäufer Ihres Warenkorbs kann noch keine Bestellungen annehmen. Entfernen Sie seine Artikel aus dem Warenkorb.",
+      "listing_unavailable": "Ein Angebot Ihres Warenkorbs ist nicht mehr erhältlich. Entfernen Sie es aus dem Warenkorb.",
+      "insufficient_quantity": "Der Bestand reicht für eine Zeile Ihres Warenkorbs nicht aus. Verringern Sie die Menge.",
+      "address_missing": "Wählen Sie in Ihrem Warenkorb eine Lieferadresse.",
+      "shipping_country": "Eine Versandart liefert nicht an Ihre Adresse. Wählen Sie eine andere Versandart oder Adresse.",
+      "mixed_collection": "Eine Bestellung wird in zwei Geschäften des Verkäufers abgeholt. Teilen Sie sie auf zwei Warenkörbe auf.",
+      "capture_at_checkout": "Diese Bestellung kann nur auf der Website des Marktplatzes bezahlt werden.",
+      "payment_unavailable": "Dieser Marktplatz nimmt auf dieser Website keine Kartenzahlungen an."
+    },
+    "errors": {
+      "accept_terms": "Akzeptieren Sie die Allgemeinen Geschäftsbedingungen, um zu bezahlen.",
+      "accept_seller_terms": "Akzeptieren Sie die Verkaufsbedingungen jedes Verkäufers, um zu bezahlen.",
+      "checkout_blocked": "Ihr Warenkorb hat sich geändert. Prüfen Sie die angezeigten Punkte und bezahlen Sie erneut.",
+      "card_declined": "Die Karte wurde abgelehnt. Es wurde nichts belastet: Versuchen Sie eine andere Karte.",
+      "payment_incomplete": "Die Zahlung wurde nicht abgeschlossen. Es wurde nichts belastet: Versuchen Sie es erneut.",
+      "payment_in_progress": "Eine Zahlung dieses Warenkorbs läuft. Warten Sie einen Moment und versuchen Sie es erneut.",
+      "service_unavailable": "Die Zahlung ist gerade nicht verfügbar. Versuchen Sie es gleich noch einmal.",
+      "rate_limited": "Zu viele Versuche. Warten Sie einige Minuten und versuchen Sie es dann erneut.",
+      "generic": "Die Zahlung ist nicht durchgegangen. Es wurde nichts belastet: Versuchen Sie es erneut."
+    }
+  },
+  "complete": {
+    "title": "Vielen Dank für Ihre Bestellung",
+    "placed": "Ihre Bestellung ist aufgegeben. Wir haben die Bestätigung an {email} gesendet.",
+    "seeOrders": "Ihre Bestellungen ansehen"
+  },
+  "orders": {
+    "title": "Ihre Bestellungen",
+    "empty": "Sie haben noch keine Bestellung aufgegeben.",
+    "back": "Alle Ihre Bestellungen",
+    "number": "Bestellung {number}",
+    "placedOn": "Aufgegeben am {date}",
+    "quantity": "Menge: {quantity}",
+    "held": "Der Betrag ist auf Ihrer Karte reserviert. Er wird belastet, sobald der Verkäufer die Bestellung annimmt.",
+    "tracking": "Sendungsnummer: {number}",
+    "handDelivery": "Code für die persönliche Übergabe: {code}",
+    "message": "Ihre Nachricht an den Verkäufer",
+    "status": {
+      "draft": "Nicht aufgegeben",
+      "pending": "Zahlung läuft",
+      "new": "Wartet auf den Verkäufer",
+      "accepted": "Angenommen",
+      "service_provided": "Leistung erbracht",
+      "shipped": "Versandt",
+      "customer_confirmed": "Erhalten",
+      "supplier_confirmed": "Vom Verkäufer bestätigt",
+      "declined": "Abgelehnt",
+      "completed": "Abgeschlossen",
+      "failed": "Zahlung fehlgeschlagen",
+      "canceled": "Storniert",
+      "error": "Fehler",
+      "unknown": "In Bearbeitung"
+    }
   }
 }

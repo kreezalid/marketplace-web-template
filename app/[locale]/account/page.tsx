@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { AddressForm, AddressLines } from '@/components/address-form';
 import { FormContext, FormMessages, secondaryButtonClass } from '@/components/forms';
@@ -43,6 +44,13 @@ export default async function AccountPage({ params, searchParams }: PageProps<'/
         </form>
       </header>
       <FormMessages t={t} errorKey={errorKey} />
+
+      <section className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-surface p-4">
+        <h2 className="text-lg font-semibold">{t('orders.title')}</h2>
+        <Link href={paths.orders(locale)} className="text-sm font-medium text-accent hover:underline">
+          {t('account.seeOrders')}
+        </Link>
+      </section>
 
       <section className="space-y-4">
         <h2 className="text-lg font-semibold">{t('account.addresses')}</h2>

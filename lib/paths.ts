@@ -47,7 +47,11 @@ export const paths = {
   seller: (locale: Locale, seller: { key?: string | null; public_name?: string | null }) =>
     `/${locale}/sellers/${segment(seller.key, seller.public_name)}`,
   cart: (locale: Locale) => `/${locale}/cart`,
+  checkout: (locale: Locale) => `/${locale}/checkout`,
+  checkoutComplete: (locale: Locale) => `/${locale}/checkout/complete`,
   account: (locale: Locale) => `/${locale}/account`,
+  orders: (locale: Locale) => `/${locale}/account/orders`,
+  order: (locale: Locale, id: number) => `/${locale}/account/orders/${id}`,
   signIn: (locale: Locale) => `/${locale}/sign-in`,
   signUp: (locale: Locale) => `/${locale}/sign-up`,
   forgotPassword: (locale: Locale) => `/${locale}/forgot-password`,

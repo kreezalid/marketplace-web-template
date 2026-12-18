@@ -143,15 +143,17 @@
     "useAddress": "Use this address",
     "chosenAddress": "Delivered to",
     "newAddress": "Add an address",
-    "paymentNext": "Payment is the next step.",
-    "deliveryChosen": "Delivery: {method}, {price}"
+    "deliveryChosen": "Delivery: {method}, {price}",
+    "checkout": "Go to payment",
+    "signInToPay": "Sign in to pay."
   },
   "account": {
     "title": "Your account",
     "addresses": "Your addresses",
     "noAddresses": "No saved address yet.",
     "delete": "Delete",
-    "add": "Save the address"
+    "add": "Save the address",
+    "seeOrders": "See your orders"
   },
   "address": {
     "description": "Name of this address (optional)",
@@ -164,5 +166,82 @@
     "city": "City",
     "country": "Country",
     "mobile": "Mobile phone"
+  },
+  "checkout": {
+    "title": "Payment",
+    "toPay": "To pay",
+    "change": "Change",
+    "blocked": "Before paying:",
+    "backToCart": "Back to the cart",
+    "fixFirst": "Sort out the points above in your cart, then come back to pay.",
+    "acceptTerms": "I have read and accept the terms and conditions",
+    "sellerTerms": "I accept the terms of sale of {seller}.",
+    "readTerms": "Read them",
+    "message": "Message to the sellers (optional)",
+    "nothingToPay": "Nothing to pay: the order is placed without a card.",
+    "placeOrder": "Place the order",
+    "card": "Card",
+    "pay": "Pay {amount}",
+    "paying": "Payment in progress…",
+    "javascript": "Paying by card needs JavaScript. Turn it on, then reload the page.",
+    "cardPrivacy": "Your card details go straight to Stripe, the payment provider: this site never sees them.",
+    "blockers": {
+      "cart_empty": "Your cart is empty.",
+      "checkout_not_started": "The payment was not started. Try again.",
+      "payment_in_progress": "A payment of this cart is in progress. Wait a moment, then reload the page.",
+      "own_listing": "You cannot buy your own listing. Remove it from the cart.",
+      "seller_not_ready": "A seller of your cart cannot take orders yet. Remove their items from the cart.",
+      "listing_unavailable": "A listing of your cart is no longer for sale. Remove it from the cart.",
+      "insufficient_quantity": "Not enough left in stock for a line of your cart. Lower the quantity.",
+      "address_missing": "Choose a delivery address in your cart.",
+      "shipping_country": "A delivery method does not ship to your address. Choose another method or another address.",
+      "mixed_collection": "An order is collected from two of the seller’s shops. Split it into two carts.",
+      "capture_at_checkout": "This order can only be paid on the marketplace’s own site.",
+      "payment_unavailable": "This marketplace does not take card payments on this site."
+    },
+    "errors": {
+      "accept_terms": "Accept the terms and conditions to pay.",
+      "accept_seller_terms": "Accept the terms of sale of every seller to pay.",
+      "checkout_blocked": "Your cart changed. Check the points shown, then pay again.",
+      "card_declined": "The card was declined. Nothing was charged: try another card.",
+      "payment_incomplete": "The payment was not completed. Nothing was charged: try again.",
+      "payment_in_progress": "A payment of this cart is in progress. Wait a moment, then try again.",
+      "service_unavailable": "Payment is not available right now. Try again in a moment.",
+      "rate_limited": "Too many attempts. Wait a few minutes, then try again.",
+      "generic": "The payment did not go through. Nothing was charged: try again."
+    }
+  },
+  "complete": {
+    "title": "Thank you for your order",
+    "placed": "Your order is placed. We have sent the confirmation to {email}.",
+    "seeOrders": "See your orders"
+  },
+  "orders": {
+    "title": "Your orders",
+    "empty": "You have not placed an order yet.",
+    "back": "All your orders",
+    "number": "Order {number}",
+    "placedOn": "Placed on {date}",
+    "quantity": "Quantity: {quantity}",
+    "held": "The amount is held on your card. It is charged when the seller accepts the order.",
+    "tracking": "Tracking number: {number}",
+    "handDelivery": "Hand-delivery code: {code}",
+    "message": "Your message to the seller",
+    "status": {
+      "draft": "Not placed",
+      "pending": "Payment in progress",
+      "new": "Awaiting the seller",
+      "accepted": "Accepted",
+      "service_provided": "Service provided",
+      "shipped": "Shipped",
+      "customer_confirmed": "Received",
+      "supplier_confirmed": "Confirmed by the seller",
+      "declined": "Declined",
+      "completed": "Completed",
+      "failed": "Payment failed",
+      "canceled": "Canceled",
+      "error": "Error",
+      "unknown": "In progress"
+    }
   }
 }

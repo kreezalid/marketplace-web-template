@@ -143,15 +143,17 @@
     "useAddress": "Utiliser cette adresse",
     "chosenAddress": "Livré à",
     "newAddress": "Ajouter une adresse",
-    "paymentNext": "Le paiement est l'étape suivante.",
-    "deliveryChosen": "Livraison : {method}, {price}"
+    "deliveryChosen": "Livraison : {method}, {price}",
+    "checkout": "Passer au paiement",
+    "signInToPay": "Connectez-vous pour payer."
   },
   "account": {
     "title": "Votre compte",
     "addresses": "Vos adresses",
     "noAddresses": "Aucune adresse enregistrée.",
     "delete": "Supprimer",
-    "add": "Enregistrer l'adresse"
+    "add": "Enregistrer l'adresse",
+    "seeOrders": "Voir vos commandes"
   },
   "address": {
     "description": "Nom de cette adresse (facultatif)",
@@ -164,5 +166,82 @@
     "city": "Ville",
     "country": "Pays",
     "mobile": "Téléphone mobile"
+  },
+  "checkout": {
+    "title": "Paiement",
+    "toPay": "À payer",
+    "change": "Modifier",
+    "blocked": "Avant de payer :",
+    "backToCart": "Retour au panier",
+    "fixFirst": "Réglez les points ci-dessus dans votre panier, puis revenez payer.",
+    "acceptTerms": "J’ai lu et j’accepte les conditions générales",
+    "sellerTerms": "J’accepte les conditions de vente de {seller}.",
+    "readTerms": "Les lire",
+    "message": "Message aux vendeurs (facultatif)",
+    "nothingToPay": "Rien à payer : la commande est passée sans carte.",
+    "placeOrder": "Passer la commande",
+    "card": "Carte",
+    "pay": "Payer {amount}",
+    "paying": "Paiement en cours…",
+    "javascript": "Le paiement par carte demande JavaScript. Activez-le, puis rechargez la page.",
+    "cardPrivacy": "Les données de votre carte vont directement à Stripe, le prestataire de paiement : ce site ne les voit jamais.",
+    "blockers": {
+      "cart_empty": "Votre panier est vide.",
+      "checkout_not_started": "Le paiement n’a pas démarré. Réessayez.",
+      "payment_in_progress": "Un paiement de ce panier est en cours. Patientez un instant, puis rechargez la page.",
+      "own_listing": "Vous ne pouvez pas acheter votre propre annonce. Retirez-la du panier.",
+      "seller_not_ready": "Un vendeur de votre panier ne peut pas encore recevoir de commandes. Retirez ses articles du panier.",
+      "listing_unavailable": "Une annonce de votre panier n’est plus en vente. Retirez-la du panier.",
+      "insufficient_quantity": "Le stock ne suffit pas pour une ligne de votre panier. Baissez la quantité.",
+      "address_missing": "Choisissez une adresse de livraison dans votre panier.",
+      "shipping_country": "Un mode de livraison ne livre pas votre adresse. Choisissez un autre mode ou une autre adresse.",
+      "mixed_collection": "Une commande est à retirer dans deux boutiques du vendeur. Séparez-la en deux paniers.",
+      "capture_at_checkout": "Cette commande ne peut se payer que sur le site de la marketplace.",
+      "payment_unavailable": "Cette marketplace ne prend pas les paiements par carte sur ce site."
+    },
+    "errors": {
+      "accept_terms": "Acceptez les conditions générales pour payer.",
+      "accept_seller_terms": "Acceptez les conditions de vente de chaque vendeur pour payer.",
+      "checkout_blocked": "Votre panier a changé. Vérifiez les points indiqués, puis payez de nouveau.",
+      "card_declined": "La carte a été refusée. Rien n’a été débité : essayez une autre carte.",
+      "payment_incomplete": "Le paiement n’a pas abouti. Rien n’a été débité : réessayez.",
+      "payment_in_progress": "Un paiement de ce panier est en cours. Patientez un instant, puis réessayez.",
+      "service_unavailable": "Le paiement n’est pas disponible pour le moment. Réessayez dans un instant.",
+      "rate_limited": "Trop de tentatives. Patientez quelques minutes, puis réessayez.",
+      "generic": "Le paiement n’est pas passé. Rien n’a été débité : réessayez."
+    }
+  },
+  "complete": {
+    "title": "Merci pour votre commande",
+    "placed": "Votre commande est passée. Nous avons envoyé la confirmation à {email}.",
+    "seeOrders": "Voir vos commandes"
+  },
+  "orders": {
+    "title": "Vos commandes",
+    "empty": "Vous n’avez pas encore passé de commande.",
+    "back": "Toutes vos commandes",
+    "number": "Commande {number}",
+    "placedOn": "Passée le {date}",
+    "quantity": "Quantité : {quantity}",
+    "held": "Le montant est réservé sur votre carte. Il est débité quand le vendeur accepte la commande.",
+    "tracking": "Numéro de suivi : {number}",
+    "handDelivery": "Code de remise en main propre : {code}",
+    "message": "Votre message au vendeur",
+    "status": {
+      "draft": "Non passée",
+      "pending": "Paiement en cours",
+      "new": "En attente du vendeur",
+      "accepted": "Acceptée",
+      "service_provided": "Prestation réalisée",
+      "shipped": "Expédiée",
+      "customer_confirmed": "Reçue",
+      "supplier_confirmed": "Confirmée par le vendeur",
+      "declined": "Refusée",
+      "completed": "Terminée",
+      "failed": "Paiement échoué",
+      "canceled": "Annulée",
+      "error": "Erreur",
+      "unknown": "En cours"
+    }
   }
 }

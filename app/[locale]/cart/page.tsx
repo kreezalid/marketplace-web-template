@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AddressForm, AddressLines } from '@/components/address-form';
 import { buttonClass, FormContext, FormMessages, inputClass, secondaryButtonClass } from '@/components/forms';
+import { sellerName } from '@/components/order-summary';
 import { chooseAddress, chooseShipping, removeCartItem, updateCartItem } from '@/lib/actions';
 import { cartKey, getCart } from '@/lib/cart';
 import type { Locale, Translate } from '@/lib/i18n';
@@ -16,10 +17,6 @@ import { getMember, memberClient } from '@/lib/session';
 export async function generateMetadata({ params }: PageProps<'/[locale]/cart'>): Promise<Metadata> {
   const { locale } = await params;
   return { title: getTranslator(locale as Locale)('cart.title'), robots: { index: false } };
-}
-
-function sellerName(order: Order): string {
-  return typeof order.supplier === 'object' && order.supplier !== null ? (order.supplier.public_name ?? '') : '';
 }
 
 /** The delivery of one order: its method, chosen from the ones the API offers for it. */
@@ -224,7 +221,13 @@ export default async function CartPage({ params, searchParams }: PageProps<'/[lo
             <dd>{formatMoney(cart.checkout_amount, currency, locale)}</dd>
           </div>
         </dl>
-        <p className="text-muted">{t('cart.paymentNext')}</p>
+        {member ? (
+          <Link href={paths.checkout(locale)} className={`${buttonClass} block text-center`}>
+            {t('cart.checkout')}
+          </Link>
+        ) : (
+          <p className="text-muted">{t('cart.signInToPay')}</p>
+        )}
       </aside>
     </div>
   );
