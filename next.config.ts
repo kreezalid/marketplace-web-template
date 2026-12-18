@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
   experimental: {
     agentUpgrade: false,
   },
+  // The Dockerfile asks for a standalone server. Left off otherwise: `next start` does
+  // not serve a standalone build.
+  ...(process.env.NEXT_OUTPUT === 'standalone' ? { output: 'standalone' as const } : {}),
   poweredByHeader: false,
 };
 
