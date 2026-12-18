@@ -1,8 +1,8 @@
 # Kreezalid marketplace web template
 
-Next.js storefront for multi-vendor marketplaces running on Kreezalid, for developers and agencies who want their own front. Server-rendered TypeScript on the App Router, talking to the Kreezalid Front API through `@kreezalid/sdk`. Point it at a marketplace with one environment variable and it renders its catalog.
+Next.js storefront for multi-vendor marketplaces running on Kreezalid, for developers and agencies who want their own front. Server-rendered TypeScript on the App Router, talking to the Kreezalid Front API through [`@kreezalid/sdk`](https://www.npmjs.com/package/@kreezalid/sdk). Fork it, set one environment variable, deploy it on Vercel or as a Docker image.
 
-> **Status: in preparation.** The catalog is built: home page, categories, search with filters, listing pages, seller profiles and reviews. Members sign up, sign in and reset their password; the cart holds listings from several sellers, with a delivery method per seller and a delivery address; members pay by card on the page, with 3-D Secure, and find their orders in their account. Until the SDK is published on npm, the template is developed inside Kreezalid's main repository, and this README describes the template at that stage.
+It covers the buyer's side of a marketplace: home page, categories, search with filters, listing pages, seller profiles and reviews; sign-up, sign-in and password reset; a cart with listings from several sellers, a delivery method per seller and a delivery address; card payment on the page with 3-D Secure, and the buyer's orders. Not covered yet: buyer–seller messaging, the seller's space, Stripe Standard and the other payment connectors, bookings.
 
 ## Stack
 
@@ -12,12 +12,15 @@ Next.js storefront for multi-vendor marketplaces running on Kreezalid, for devel
 | Language | TypeScript, strict mode |
 | Styling | Tailwind CSS 4 |
 | API client | [`@kreezalid/sdk`](https://github.com/kreezalid/kreezalid-sdk-js), Front API namespace |
+| Payments | Stripe.js and Stripe Elements |
 | i18n | English, French, German, Spanish |
 | Runtime | Node.js 20.9 or later |
 
 ## Quick start
 
 ```sh
+git clone https://github.com/kreezalid/marketplace-web-template.git
+cd marketplace-web-template
 cp .env.example .env.local
 npm install
 npm run dev
@@ -28,7 +31,7 @@ npm run dev
 KREEZALID_MARKETPLACE_URL=https://acme.mykreezalid.com
 ```
 
-`http://localhost:3000` redirects to the visitor's language and renders the categories and listings of the marketplace. A 7-day trial marketplace works as a backend.
+`http://localhost:3000` redirects to the visitor's language and renders the categories and listings of the marketplace. A 7-day trial marketplace works as a backend. Signing members in and paying also need a storefront key (`KREEZALID_STOREFRONT_KEY`, below).
 
 ## Environment variables
 
@@ -40,21 +43,7 @@ KREEZALID_MARKETPLACE_URL=https://acme.mykreezalid.com
 | `KREEZALID_SERVER_SECRET` | recommended | Server secret of the marketplace (`sfs_…`), shown once in the same screen. Sent with the key, it makes the calls count against the key's own rate limit instead of the server's IP address, and lets the API count each visitor apart (see `VISITOR_IP_HEADER`). Kept on the server: it never reaches the browser. |
 | `VISITOR_IP_HEADER` | behind a proxy | The header in which a proxy you trust writes the visitor's IP address, such as `x-real-ip`. With the server secret, the API then limits failed sign-ins per visitor rather than for the whole site. On Vercel, `x-forwarded-for` is used without this setting; elsewhere, without it, no address is sent. Never name a header the visitor can write themselves. |
 
-## Members, cart and delivery
-
-- **Sign-in.** Sign-up, sign-in, sign-out and password reset are server-rendered forms posted to [Server Actions](lib/actions.ts): they work without JavaScript, and a reload never posts twice. The member's tokens live in an `httpOnly` cookie of this site (`kz_session`): the page's scripts cannot read them.
-- **Tokens.** The Front API gives a one-hour access token and a refresh token. A page rendered on the server cannot set a cookie, so `proxy.ts` renews the tokens before they expire, on the request that comes in, and sends the new cookie with the response.
-- **Cart.** A visitor's cart is a guest cart; its key stays in an `httpOnly` cookie (`kz_cart`). When they sign up or sign in, the cart becomes theirs; a member who signs in again finds their open cart. Each seller's items form one order of the cart, with its own delivery method. Choosing the delivery method and the address needs an account, as on the hosted storefront.
-- **Account emails.** The password reset and account confirmation emails link to `/reset-password` and `/activate-account` on this site once its address is set under the storefront key, in Settings → API → Front API. Without it, they lead to the marketplace's own pages.
-
-## Payment and orders
-
-- **Card payment.** The payment page (`/checkout`) shows what the Front API says is due, the terms to accept and what stops the payment, if anything. The card is typed into [Stripe Elements](https://docs.stripe.com/payments/elements), loaded from Stripe with the marketplace's publishable key: the card number goes to Stripe, never to this site or to the marketplace. The marketplace must take cards through Stripe Connect Custom; the template needs no Stripe key of its own.
-- **Steps.** [`lib/checkout-actions.ts`](lib/checkout-actions.ts) holds the three calls, as Server Actions, so the member's token stays on the server: start the payment with the buyer's answers (a SetupIntent comes back), confirm with the card Stripe.js collected, and confirm again after 3-D Secure. The Front API holds each seller's order on the card for its own amount, read on the server; the buyer's bank challenge, when it asks for one, opens on this page.
-- **Charged when accepted.** An order is placed with its amount held on the card. The card is charged when the seller accepts the order; the order page says so while it waits.
-- **Nothing to pay.** A cart with nothing to pay is placed by a plain form, without a card and without JavaScript. Paying by card needs JavaScript: Stripe's field cannot work without it.
-- **Failures.** A declined card or a failed 3-D Secure places nothing and leaves the cart as it was: the buyer tries again, with the same card or another one. Sending the same confirmation twice never charges twice.
-- **Orders.** After paying, the confirmation page lists the orders placed. The account lists every order the member placed as a buyer (`/account/orders`), with its lines, delivery, address and status.
+The Stripe publishable key is not configured here: the payment endpoint returns the marketplace's own.
 
 ## Architecture
 
@@ -71,6 +60,22 @@ Browser ──► Next.js server ──► Kreezalid Front API ──► Kreezal
 - **Content.** Listing and category texts are rendered as text, never as HTML, whatever the back office's editor stored.
 - **SEO.** Titles, descriptions, canonical URLs and `hreflang` links on every page, Product structured data on listing pages, `sitemap.xml` and `robots.txt`. Pages narrowed by a search or a filter are marked `noindex`. Every page is readable with JavaScript disabled.
 - **Languages.** Paths start with the locale (`/fr/categories/57150-arts-de-la-table`); `proxy.ts` sends a path without one to the visitor's language, from `Accept-Language`. Interface strings are translated in `messages/`; listings and categories come in the marketplace's own language, category titles translated when the marketplace provides a translation.
+
+## Members, cart and delivery
+
+- **Sign-in.** Sign-up, sign-in, sign-out and password reset are server-rendered forms posted to [Server Actions](lib/actions.ts): they work without JavaScript, and a reload never posts twice. The member's tokens live in an `httpOnly` cookie of this site (`kz_session`): the page's scripts cannot read them.
+- **Tokens.** The Front API gives a one-hour access token and a refresh token. A page rendered on the server cannot set a cookie, so `proxy.ts` renews the tokens before they expire, on the request that comes in, and sends the new cookie with the response.
+- **Cart.** A visitor's cart is a guest cart; its key stays in an `httpOnly` cookie (`kz_cart`). When they sign up or sign in, the cart becomes theirs; a member who signs in again finds their open cart. Each seller's items form one order of the cart, with its own delivery method. Choosing the delivery method and the address needs an account, as on the hosted storefront.
+- **Account emails.** The password reset and account confirmation emails link to `/reset-password` and `/activate-account` on this site once its address is set under the storefront key, in Settings → API → Front API. Without it, they lead to the marketplace's own pages.
+
+## Payment and orders
+
+- **Card payment.** The payment page (`/checkout`) shows what the Front API says is due, the terms to accept and what stops the payment, if anything. The card is typed into [Stripe Elements](https://docs.stripe.com/payments/elements), loaded from Stripe with the marketplace's publishable key: the card number goes to Stripe, never to this site or to the marketplace. The marketplace must take cards through Stripe Connect Custom; the template needs no Stripe key of its own.
+- **Steps.** [`lib/checkout-actions.ts`](lib/checkout-actions.ts) holds the three calls, as Server Actions, so the member's token stays on the server: start the payment with the buyer's answers (a SetupIntent comes back), confirm with the card Stripe.js collected, and confirm again after 3-D Secure. The Front API holds each seller's order on the card for its own amount, read on the server; the buyer's bank challenge, when it asks for one, opens on this page.
+- **Charged when accepted.** An order is placed with its amount held on the card. The card is charged when the seller accepts the order; the order page says so while it waits.
+- **Nothing to pay.** A cart with nothing to pay is placed by a plain form, without a card and without JavaScript. Paying by card needs JavaScript: Stripe's field cannot work without it.
+- **Failures.** A declined card or a failed 3-D Secure places nothing and leaves the cart as it was: the buyer tries again, with the same card or another one. Sending the same confirmation twice never charges twice.
+- **Orders.** After paying, the confirmation page lists the orders placed. The account lists every order the member placed as a buyer (`/account/orders`), with its lines, delivery, address and status.
 
 ## Project layout
 
@@ -89,6 +94,7 @@ lib/search-params.ts         query string of the filter form, to and from the AP
 messages/                    interface strings, one JSON file per locale
 proxy.ts                     locale prefix on every path, renewal of the member's tokens
 theme.config.ts              name, tagline, logo, icon, colors, font
+Dockerfile                   production image: a standalone Next.js server
 ```
 
 ## Customizing
@@ -106,14 +112,34 @@ theme.config.ts              name, tagline, logo, icon, colors, font
 | `npm run typecheck` | Route types, then `tsc --noEmit` |
 | `npm test` | Unit tests, with the Node.js test runner |
 
+## Deploy
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fkreezalid%2Fmarketplace-web-template&project-name=marketplace-web-template&repository-name=marketplace-web-template&env=KREEZALID_MARKETPLACE_URL&envDescription=Base%20URL%20of%20your%20Kreezalid%20marketplace%2C%20such%20as%20https%3A%2F%2Facme.mykreezalid.com&envLink=https%3A%2F%2Fgithub.com%2Fkreezalid%2Fmarketplace-web-template%23environment-variables)
+
+The button copies this repository to your GitHub account and deploys it on Vercel. It asks for `KREEZALID_MARKETPLACE_URL` only; add the storefront key and the server secret in the project's settings when you need members. `SITE_URL` can stay empty: Vercel's production domain is used.
+
+Anywhere else, use the Docker image. It holds a standalone Next.js server, and reads the marketplace and the keys when it starts, so one image serves any marketplace:
+
+```sh
+docker build -t marketplace-web-template .
+docker run -p 3000:3000 \
+  -e KREEZALID_MARKETPLACE_URL=https://acme.mykreezalid.com \
+  -e SITE_URL=https://shop.example.com \
+  -e KREEZALID_STOREFRONT_KEY=sfk_... \
+  -e KREEZALID_SERVER_SECRET=sfs_... \
+  -e VISITOR_IP_HEADER=x-real-ip \
+  marketplace-web-template
+```
+
 ## Documentation
 
+- [Build a headless storefront](https://developers.kreezalid.com/guides/headless-storefront/): how the template uses the Front API, step by step
 - [Front API reference](https://developers.kreezalid.com/apis/front-api/)
-- [Build a headless storefront](https://developers.kreezalid.com/guides/headless-storefront/)
+- [`@kreezalid/sdk`](https://github.com/kreezalid/kreezalid-sdk-js), the TypeScript client the template calls the API with
 
 ## Contributing
 
-Issues and pull requests are welcome. The template is developed in Kreezalid's main repository and mirrored here: the team carries a merged pull request over, with you as its author.
+Issues and pull requests are welcome. The template is developed in Kreezalid's main repository and mirrored here, so a pull request is carried over by the team rather than merged on GitHub. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
