@@ -99,7 +99,7 @@ Dockerfile                   production image: a standalone Next.js server
 
 ## Customizing
 
-`theme.config.ts` holds the store's name and tagline, the logo, the browser tab icon and the seven colors the pages use. Each color is a Tailwind color of the same name (`bg-accent`, `text-muted`), so a change there applies to every page. To add a language, add its JSON file to `messages/` and its code to `locales` in `lib/i18n.ts`.
+The template ships with the identity of its demo store, Kiln & Loom. `theme.config.ts` holds the store's name and tagline, the logo, the browser tab icon and the seven colors the pages use. Each color is a Tailwind color of the same name (`bg-accent`, `text-muted`), so a change there applies to every page. To add a language, add its JSON file to `messages/` and its code to `locales` in `lib/i18n.ts`.
 
 ## Scripts
 

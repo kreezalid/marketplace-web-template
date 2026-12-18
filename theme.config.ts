@@ -4,15 +4,17 @@ import type { Locale } from './lib/i18n.ts';
  * The look of the storefront, in one place. Colors are CSS colors; each becomes a
  * Tailwind color of the same name (`bg-accent`, `text-muted`…), so changing one here
  * changes every page.
+ *
+ * Kiln & Loom is the identity of the template's demo store. Replace it with yours.
  */
 export const theme = {
-  name: 'Marketplace',
+  name: 'Kiln & Loom',
   /** Shown under the name on the home page, per locale. */
   tagline: {
-    en: 'Independent sellers, one checkout.',
-    fr: 'Des vendeurs indépendants, un seul panier.',
-    de: 'Unabhängige Verkäufer, ein Warenkorb.',
-    es: 'Vendedores independientes, una sola cesta.',
+    en: 'Stoneware and linen from independent makers.',
+    fr: 'Grès et lin de créateurs indépendants.',
+    de: 'Steinzeug und Leinen von unabhängigen Herstellern.',
+    es: 'Gres y lino de artesanos independientes.',
   } satisfies Record<Locale, string>,
   /**
    * An image in `public/`, or `null` to show the name in text. Width and height are the
@@ -23,17 +25,17 @@ export const theme = {
   icon: '/favicon.svg',
   colors: {
     /** Text and dark surfaces. */
-    ink: '#1a1524',
+    ink: '#1f1d1a',
     /** Secondary text. */
-    muted: '#615a6e',
+    muted: '#6b655c',
     /** Page background. */
-    paper: '#f7f4ed',
+    paper: '#f6f2ea',
     /** Cards and inputs. */
     surface: '#ffffff',
     /** Borders and separators. */
-    line: '#e4ded2',
+    line: '#e3dccd',
     /** Links, buttons and focus rings. */
-    accent: '#5b3fe3',
+    accent: '#8f6114',
     /** Text on the accent color. */
     'on-accent': '#ffffff',
   },
