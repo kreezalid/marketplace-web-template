@@ -2,7 +2,7 @@
 
 Next.js storefront for multi-vendor marketplaces running on Kreezalid, for developers and agencies who want their own front. Server-rendered TypeScript on the App Router, talking to the Kreezalid Front API through `@kreezalid/sdk`. Point it at a marketplace with one environment variable and it renders its catalog.
 
-> **Status: in preparation.** The catalog is built: home page, categories, search with filters, listing pages, seller profiles and reviews. Members sign up, sign in and reset their password; the cart holds listings from several sellers, with a delivery method per seller and a delivery address. Payment comes next. Until the SDK is published on npm, the template is developed inside Kreezalid's main repository, and this README describes the template at that stage.
+> **Status: in preparation.** The catalog is built: home page, categories, search with filters, listing pages, seller profiles and reviews. Members sign up, sign in and reset their password; the cart holds listings from several sellers, with a delivery method per seller and a delivery address; members pay by card on the page, with 3-D Secure, and find their orders in their account. Until the SDK is published on npm, the template is developed inside Kreezalid's main repository, and this README describes the template at that stage.
 
 ## Stack
 
@@ -47,6 +47,15 @@ KREEZALID_MARKETPLACE_URL=https://acme.mykreezalid.com
 - **Cart.** A visitor's cart is a guest cart; its key stays in an `httpOnly` cookie (`kz_cart`). When they sign up or sign in, the cart becomes theirs; a member who signs in again finds their open cart. Each seller's items form one order of the cart, with its own delivery method. Choosing the delivery method and the address needs an account, as on the hosted storefront.
 - **Account emails.** The password reset and account confirmation emails link to `/reset-password` and `/activate-account` on this site once its address is set under the storefront key, in Settings → API → Front API. Without it, they lead to the marketplace's own pages.
 
+## Payment and orders
+
+- **Card payment.** The payment page (`/checkout`) shows what the Front API says is due, the terms to accept and what stops the payment, if anything. The card is typed into [Stripe Elements](https://docs.stripe.com/payments/elements), loaded from Stripe with the marketplace's publishable key: the card number goes to Stripe, never to this site or to the marketplace. The marketplace must take cards through Stripe Connect Custom; the template needs no Stripe key of its own.
+- **Steps.** [`lib/checkout-actions.ts`](lib/checkout-actions.ts) holds the three calls, as Server Actions, so the member's token stays on the server: start the payment with the buyer's answers (a SetupIntent comes back), confirm with the card Stripe.js collected, and confirm again after 3-D Secure. The Front API holds each seller's order on the card for its own amount, read on the server; the buyer's bank challenge, when it asks for one, opens on this page.
+- **Charged when accepted.** An order is placed with its amount held on the card. The card is charged when the seller accepts the order; the order page says so while it waits.
+- **Nothing to pay.** A cart with nothing to pay is placed by a plain form, without a card and without JavaScript. Paying by card needs JavaScript: Stripe's field cannot work without it.
+- **Failures.** A declined card or a failed 3-D Secure places nothing and leaves the cart as it was: the buyer tries again, with the same card or another one. Sending the same confirmation twice never charges twice.
+- **Orders.** After paying, the confirmation page lists the orders placed. The account lists every order the member placed as a buyer (`/account/orders`), with its lines, delivery, address and status.
+
 ## Architecture
 
 ```
@@ -66,17 +75,20 @@ Browser ──► Next.js server ──► Kreezalid Front API ──► Kreezal
 ## Project layout
 
 ```
-app/[locale]/          pages: home, search, categories, listings, sellers
-app/sitemap.ts         sitemap of the categories, listings and sellers
-components/            listing cards, search view and filters, pagination
-lib/kreezalid.ts       SDK client for the catalog, with the response cache
-lib/session.ts         SDK client of the visitor, over the session cookie
-lib/actions.ts         Server Actions: sign-in, cart, delivery, addresses
-lib/catalog.ts         catalog reads, shared within a request
-lib/search-params.ts   query string of the filter form, to and from the API
-messages/              interface strings, one JSON file per locale
-proxy.ts               locale prefix on every path, renewal of the member's tokens
-theme.config.ts        name, tagline, logo, icon, colors, font
+app/[locale]/                pages: home, search, categories, listings, sellers, cart,
+                             checkout, account and orders
+app/sitemap.ts               sitemap of the categories, listings and sellers
+components/                  listing cards, search view and filters, pagination, orders
+components/card-payment.tsx  card form: Stripe Elements and 3-D Secure, in the browser
+lib/kreezalid.ts             SDK client for the catalog, with the response cache
+lib/session.ts               SDK client of the visitor, over the session cookie
+lib/actions.ts               Server Actions: sign-in, cart, delivery, addresses
+lib/checkout-actions.ts      Server Actions of the payment: start, confirm, 3-D Secure
+lib/catalog.ts               catalog reads, shared within a request
+lib/search-params.ts         query string of the filter form, to and from the API
+messages/                    interface strings, one JSON file per locale
+proxy.ts                     locale prefix on every path, renewal of the member's tokens
+theme.config.ts              name, tagline, logo, icon, colors, font
 ```
 
 ## Customizing
