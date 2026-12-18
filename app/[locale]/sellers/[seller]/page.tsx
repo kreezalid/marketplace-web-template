@@ -7,7 +7,7 @@ import { Pagination } from '@/components/pagination';
 import { getSeller, getSellerReviews, REVIEWS_READ, searchCatalog } from '@/lib/catalog';
 import type { Locale, Translate } from '@/lib/i18n';
 import { getTranslator } from '@/lib/messages';
-import { idFromSegment, paths } from '@/lib/paths';
+import { keyFromSegment, paths } from '@/lib/paths';
 import { parseSearchParams } from '@/lib/search-params';
 import { localeAlternates } from '@/lib/seo';
 import { summary, toParagraphs } from '@/lib/text';
@@ -19,11 +19,11 @@ const REVIEWS_SHOWN = 20;
 async function load(props: Props) {
   const { locale: raw, seller: segment } = await props.params;
   const locale = raw as Locale;
-  const id = idFromSegment(segment);
-  if (id === null) {
+  const key = keyFromSegment(segment);
+  if (key === null) {
     notFound();
   }
-  return { locale, segment, id, seller: await getSeller(locale, id) };
+  return { locale, segment, key, seller: await getSeller(locale, key) };
 }
 
 function rating(reviews: Review[]): number | null {
@@ -75,7 +75,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 }
 
 export default async function SellerPage(props: Props) {
-  const { locale, segment, id, seller } = await load(props);
+  const { locale, segment, key, seller } = await load(props);
   const state = parseSearchParams(await props.searchParams);
   const path = paths.seller(locale, seller);
   if (path !== `/${locale}/sellers/${segment}`) {
@@ -84,8 +84,8 @@ export default async function SellerPage(props: Props) {
 
   const t = getTranslator(locale);
   const [result, reviews] = await Promise.all([
-    searchCatalog(locale, { seller_id: id, page: state.page }),
-    getSellerReviews(locale, id),
+    searchCatalog(locale, { seller_id: seller.id, page: state.page }),
+    getSellerReviews(locale, key),
   ]);
   const average = rating(reviews);
   const name = seller.public_name ?? '';

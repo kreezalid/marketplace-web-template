@@ -204,7 +204,7 @@ export default async function ListingPage(props: Props) {
           <FormMessages t={t} errorKey={errorKey} />
           <AddToCart listing={listing} locale={locale} back={path} t={t} />
 
-          {seller?.id && (
+          {seller?.key && (
             <section className="flex items-center gap-3 rounded-lg border border-line bg-surface p-4">
               {seller.avatar && <img src={seller.avatar} alt="" width={48} height={48} className="h-12 w-12 rounded-full object-cover" />}
               <div className="text-sm">

@@ -18,8 +18,8 @@ export const searchCatalog = cache(async (locale: Locale, query: CatalogSearchQu
 
 export const getListing = cache(async (locale: Locale, id: number) => orNotFound(catalogClient(locale).catalog.get(id, { locale })));
 
-export const getSeller = cache(async (locale: Locale, id: number) => orNotFound(catalogClient(locale).directories.get(id)));
+export const getSeller = cache(async (locale: Locale, key: string) => orNotFound(catalogClient(locale).directories.get(key)));
 
-export const getSellerReviews = cache(async (locale: Locale, id: number) =>
-  catalogClient(locale).reviews.listForUser(id, { as: 'vendor', limit: REVIEWS_READ }),
+export const getSellerReviews = cache(async (locale: Locale, key: string) =>
+  catalogClient(locale).reviews.listForUser(key, { as: 'vendor', limit: REVIEWS_READ }),
 );

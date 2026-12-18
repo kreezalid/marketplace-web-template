@@ -19,7 +19,17 @@ export function idFromSegment(segment: string): number | null {
   return match ? Number(match[1]) : null;
 }
 
-function segment(id: number | undefined, label: string | null | undefined): string {
+/**
+ * The key of a seller's public profile at the start of a path segment such as
+ * `a1b2c3d-studio-arca`. Sellers are named by that key, never by their number, which the
+ * API does not accept: numbers follow each other, a key cannot be guessed.
+ */
+export function keyFromSegment(segment: string): string | null {
+  const match = /^([0-9a-z]{7})(?:-|$)/.exec(decodeURIComponent(segment).toLowerCase());
+  return match?.[1] ?? null;
+}
+
+function segment(id: number | string | null | undefined, label: string | null | undefined): string {
   const slug = slugify(label);
   return slug === '' ? String(id) : `${id}-${slug}`;
 }
@@ -34,8 +44,8 @@ export const paths = {
     `/${locale}/categories/${segment(category.id, category.title)}`,
   listing: (locale: Locale, listing: { id?: number; title?: string | null }) =>
     `/${locale}/listings/${segment(listing.id, listing.title)}`,
-  seller: (locale: Locale, seller: { id?: number; public_name?: string | null }) =>
-    `/${locale}/sellers/${segment(seller.id, seller.public_name)}`,
+  seller: (locale: Locale, seller: { key?: string | null; public_name?: string | null }) =>
+    `/${locale}/sellers/${segment(seller.key, seller.public_name)}`,
   cart: (locale: Locale) => `/${locale}/cart`,
   account: (locale: Locale) => `/${locale}/account`,
   signIn: (locale: Locale) => `/${locale}/sign-in`,

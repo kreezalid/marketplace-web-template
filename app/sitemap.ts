@@ -40,7 +40,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   }
   const sellers = new Map(
-    listings.map((listing) => listing.owner).filter((owner) => owner?.id).map((owner) => [owner?.id, owner]),
+    listings.map((listing) => listing.owner).filter((owner) => owner?.key).map((owner) => [owner?.key, owner]),
   );
 
   return [
