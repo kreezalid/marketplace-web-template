@@ -86,7 +86,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 /** Quantity, option when the listing has variants, and the button. Posted without JavaScript. */
 function AddToCart({ listing, locale, back, t }: { listing: CatalogListing; locale: Locale; back: string; t: Translate }) {
-  const variants = (listing.variants ?? []).filter((variant) => variant.id && variant.title && variant.quantity !== 0);
+  // `available` says whether a variant can be bought now: its stock, a string such as "0.0000", never equals 0.
+  const variants = (listing.variants ?? []).filter((variant) => variant.id && variant.title && variant.available !== false);
   const soldOut = listing.settings?.stock_enabled && listing.quantity === 0;
   if (soldOut || (listing.has_variants && variants.length === 0)) {
     return null;
