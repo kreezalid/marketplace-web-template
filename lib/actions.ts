@@ -4,6 +4,7 @@ import { AuthenticationError, type FrontClient, KreezalidError, NotFoundError, V
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { cartKey } from './cart.ts';
+import { signupGroupId } from './config.ts';
 import { defaultLocale, type Locale } from './i18n.ts';
 import { formLocale, safeNext, withQuery } from './navigation.ts';
 import { paths } from './paths.ts';
@@ -98,6 +99,7 @@ export async function signUp(form: FormData): Promise<void> {
       password,
       first_name: text(form, 'first_name') || undefined,
       last_name: text(form, 'last_name') || undefined,
+      group_id: signupGroupId(),
       lang: locale,
     });
   } catch (error) {

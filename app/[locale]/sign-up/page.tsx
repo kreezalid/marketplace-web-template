@@ -31,8 +31,8 @@ export default async function SignUpPage({ params, searchParams }: PageProps<'/[
         <FormContext locale={locale} />
         <input type="hidden" name="next" value={target} />
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label={t('auth.firstName')} name="first_name" autoComplete="given-name" />
-          <Field label={t('auth.lastName')} name="last_name" autoComplete="family-name" />
+          <Field label={t('auth.firstName')} name="first_name" required autoComplete="given-name" />
+          <Field label={t('auth.lastName')} name="last_name" required autoComplete="family-name" />
         </div>
         <Field label={t('auth.email')} name="email" type="email" required autoComplete="email" />
         <Field

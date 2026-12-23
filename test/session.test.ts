@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
-import { storefrontOptions, visitorIp } from '../lib/config.ts';
+import { signupGroupId, storefrontOptions, visitorIp } from '../lib/config.ts';
 import { type CookieJar, cookieOptions, cookieTokenStore, SESSION_COOKIE } from '../lib/token-store.ts';
 
 function jar(initial: Record<string, string> = {}) {
@@ -62,4 +62,13 @@ test('believes a visitor address only from a header a trusted proxy writes', () 
   assert.equal(visitorIp((name) => headers.get(name)), '198.51.100.7');
   process.env.VISITOR_IP_HEADER = 'x-real-ip';
   assert.equal(visitorIp((name) => headers.get(name)), '203.0.113.5');
+});
+
+test('puts new members in the group of the settings, if any', () => {
+  delete process.env.KREEZALID_SIGNUP_GROUP_ID;
+  assert.equal(signupGroupId(), undefined);
+  process.env.KREEZALID_SIGNUP_GROUP_ID = ' 12 ';
+  assert.equal(signupGroupId(), 12);
+  process.env.KREEZALID_SIGNUP_GROUP_ID = 'buyers';
+  assert.throws(() => signupGroupId(), /KREEZALID_SIGNUP_GROUP_ID/);
 });

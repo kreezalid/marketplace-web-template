@@ -35,6 +35,22 @@ export function storefrontOptions(): { storefrontKey?: string; serverSecret?: st
 }
 
 /**
+ * The member group new members join, on a marketplace that has several (sellers and buyers,
+ * for instance). The Front API gives no group to an account created without one.
+ */
+export function signupGroupId(): number | undefined {
+  const value = process.env.KREEZALID_SIGNUP_GROUP_ID?.trim();
+  if (!value) {
+    return undefined;
+  }
+  const id = Number(value);
+  if (!Number.isInteger(id) || id <= 0) {
+    throw new Error('KREEZALID_SIGNUP_GROUP_ID must be the id of a member group, a whole number.');
+  }
+  return id;
+}
+
+/**
  * The visitor's IP address, for the API to count their sign-in attempts and requests apart
  * from other visitors'. It is read from a header only where a proxy you trust writes it:
  * on Vercel, `x-forwarded-for`; elsewhere, the header named by `VISITOR_IP_HEADER`
