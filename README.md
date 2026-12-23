@@ -66,7 +66,7 @@ Browser ──► Next.js server ──► Kreezalid Front API ──► Kreezal
 
 - **Catalog.** Every page is rendered on the server from the public catalog endpoints (`GET /catalog/listings`, `GET /catalog/listings/{id}`), the categories, the member directory and the reviews, with no token and no admin key. Search, filters, facets and sort options come from the marketplace's own search engine, so a page lists the same listings, in the same order, as the hosted storefront.
 - **Filters.** The filter panel is a plain `GET` form whose fields `lib/search-params.ts` reads back: it works without JavaScript, and every filtered page has its own address.
-- **Caching.** Catalog responses are the same for every visitor: Next.js keeps each one for 60 seconds (`CATALOG_REVALIDATE` in `lib/config.ts`).
+- **Caching.** Catalog responses are the same for every visitor: Next.js reuses each one for 60 seconds, then refreshes it in the background (`CATALOG_REVALIDATE` in `lib/config.ts`). None is shown past five minutes (`CATALOG_MAX_AGE`): a change in the back office is online within that time, on every page.
 - **Money.** Amounts come from the API and are written with the conventions of the page's language (`lib/money.ts`). The template never computes a price.
 - **Content.** Listing and category texts are rendered as text, never as HTML, whatever the back office's editor stored.
 - **SEO.** Titles, descriptions, canonical URLs and `hreflang` links on every page, Product structured data on listing pages, `sitemap.xml` and `robots.txt`. Pages narrowed by a search or a filter are marked `noindex`. Every page is readable with JavaScript disabled.
@@ -98,6 +98,7 @@ components/                  listing cards, search view and filters, pagination,
 components/account-menu.tsx  the signed-in member's menu, in the header
 components/api-call.tsx      the calls shown when SHOW_API_CALLS is on, and their switch
 components/card-payment.tsx  card form: Stripe Elements and 3-D Secure, in the browser
+lib/catalog-cache.ts         how long a catalog response is reused
 lib/kreezalid.ts             SDK client for the catalog, with the response cache
 lib/session.ts               SDK client of the visitor, over the session cookie
 lib/actions.ts               Server Actions: sign-in, cart, delivery, addresses

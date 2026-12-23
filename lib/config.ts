@@ -77,5 +77,8 @@ export function showApiCalls(): boolean {
   return process.env.SHOW_API_CALLS?.trim() === 'true';
 }
 
-/** Seconds a catalog response is reused before the API is asked again. */
+/** Seconds a catalog response is reused before the API is asked again, in the background. */
 export const CATALOG_REVALIDATE = 60;
+
+/** Seconds past which a catalog response is never shown, even to the first visitor of a page. */
+export const CATALOG_MAX_AGE = 300;
