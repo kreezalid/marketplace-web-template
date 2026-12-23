@@ -5,7 +5,7 @@
     "search": "Rechercher",
     "searchPlaceholder": "Rechercher sur la marketplace",
     "language": "Langue",
-    "breadcrumb": "Fil d’Ariane",
+    "breadcrumb": "Fil d'Ariane",
     "cart": "Panier",
     "cartCount": "Panier, {count} articles",
     "account": "Compte",
@@ -13,8 +13,18 @@
   },
   "home": {
     "categories": "Parcourir par catégorie",
-    "listings": "Annonces",
-    "browseAll": "Voir toutes les annonces"
+    "browseAll": "Voir toutes les annonces",
+    "sellers": "Nos vendeurs",
+    "from": "{city}",
+    "promises": {
+      "cartTitle": "Un panier, plusieurs vendeurs",
+      "cartText": "Achetez à plusieurs vendeurs en un seul paiement. Chacun expédie sa commande.",
+      "chargeTitle": "Débit à l'acceptation",
+      "chargeText": "Le montant est réservé sur votre carte, puis débité quand le vendeur accepte la commande.",
+      "cardTitle": "Paiement par carte sécurisé",
+      "cardText": "Vos données de carte vont directement chez Stripe. Ce site ne les voit jamais."
+    },
+    "selection": "Notre sélection"
   },
   "search": {
     "title": "Recherche",
@@ -29,7 +39,7 @@
     "price": "Prix",
     "min": "Min",
     "max": "Max",
-    "kind": "Type d’offre",
+    "kind": "Type d'offre",
     "any": "Tous",
     "yes": "Oui",
     "no": "Non",
@@ -47,7 +57,7 @@
     "soldBy": "Vendu par",
     "description": "Description",
     "details": "Caractéristiques",
-    "originalPrice": "Prix d’origine",
+    "originalPrice": "Prix d'origine",
     "inStock": "En stock",
     "outOfStock": "Épuisé",
     "images": "Images",
@@ -56,11 +66,14 @@
     "addToCart": "Ajouter au panier",
     "quantity": "Quantité",
     "variant": "Option",
-    "chooseVariant": "Choisissez une option"
+    "chooseVariant": "Choisissez une option",
+    "delivery": "Livraison",
+    "moreFrom": "Autres annonces de {name}",
+    "similar": "Vous aimerez aussi"
   },
   "seller": {
     "listings": "Annonces",
-    "noListings": "Ce vendeur n’a aucune annonce en ligne.",
+    "noListings": "Ce vendeur n'a aucune annonce en ligne.",
     "reviews": "Avis",
     "noReviews": "Aucun avis pour le moment.",
     "rating": "{rating} sur 5",
@@ -72,10 +85,10 @@
   },
   "errors": {
     "notFoundTitle": "Page introuvable",
-    "notFoundText": "Cette page n’existe pas, ou l’annonce n’est plus en ligne.",
-    "backHome": "Retour à l’accueil",
+    "notFoundText": "Cette page n'existe pas, ou l'annonce n'est plus en ligne.",
+    "backHome": "Retour à l'accueil",
     "errorTitle": "Une erreur est survenue",
-    "errorText": "La marketplace n’a pas répondu. Réessayez dans un instant.",
+    "errorText": "La marketplace n'a pas répondu. Réessayez dans un instant.",
     "retry": "Réessayer"
   },
   "auth": {
@@ -153,7 +166,9 @@
     "noAddresses": "Aucune adresse enregistrée.",
     "delete": "Supprimer",
     "add": "Enregistrer l'adresse",
-    "seeOrders": "Voir vos commandes"
+    "seeOrders": "Voir vos commandes",
+    "hello": "Bonjour {name}",
+    "recentOrders": "Commandes récentes"
   },
   "address": {
     "description": "Nom de cette adresse (facultatif)",
@@ -174,8 +189,8 @@
     "blocked": "Avant de payer :",
     "backToCart": "Retour au panier",
     "fixFirst": "Réglez les points ci-dessus dans votre panier, puis revenez payer.",
-    "acceptTerms": "J’ai lu et j’accepte les conditions générales",
-    "sellerTerms": "J’accepte les conditions de vente de {seller}.",
+    "acceptTerms": "J'ai lu et j'accepte les conditions générales",
+    "sellerTerms": "J'accepte les conditions de vente de {seller}.",
     "readTerms": "Les lire",
     "message": "Message aux vendeurs (facultatif)",
     "nothingToPay": "Rien à payer : la commande est passée sans carte.",
@@ -187,11 +202,11 @@
     "cardPrivacy": "Les données de votre carte vont directement à Stripe, le prestataire de paiement : ce site ne les voit jamais.",
     "blockers": {
       "cart_empty": "Votre panier est vide.",
-      "checkout_not_started": "Le paiement n’a pas démarré. Réessayez.",
+      "checkout_not_started": "Le paiement n'a pas démarré. Réessayez.",
       "payment_in_progress": "Un paiement de ce panier est en cours. Patientez un instant, puis rechargez la page.",
       "own_listing": "Vous ne pouvez pas acheter votre propre annonce. Retirez-la du panier.",
       "seller_not_ready": "Un vendeur de votre panier ne peut pas encore recevoir de commandes. Retirez ses articles du panier.",
-      "listing_unavailable": "Une annonce de votre panier n’est plus en vente. Retirez-la du panier.",
+      "listing_unavailable": "Une annonce de votre panier n'est plus en vente. Retirez-la du panier.",
       "insufficient_quantity": "Le stock ne suffit pas pour une ligne de votre panier. Baissez la quantité.",
       "address_missing": "Choisissez une adresse de livraison dans votre panier.",
       "shipping_country": "Un mode de livraison ne livre pas votre adresse. Choisissez un autre mode ou une autre adresse.",
@@ -203,12 +218,12 @@
       "accept_terms": "Acceptez les conditions générales pour payer.",
       "accept_seller_terms": "Acceptez les conditions de vente de chaque vendeur pour payer.",
       "checkout_blocked": "Votre panier a changé. Vérifiez les points indiqués, puis payez de nouveau.",
-      "card_declined": "La carte a été refusée. Rien n’a été débité : essayez une autre carte.",
-      "payment_incomplete": "Le paiement n’a pas abouti. Rien n’a été débité : réessayez.",
+      "card_declined": "La carte a été refusée. Rien n'a été débité : essayez une autre carte.",
+      "payment_incomplete": "Le paiement n'a pas abouti. Rien n'a été débité : réessayez.",
       "payment_in_progress": "Un paiement de ce panier est en cours. Patientez un instant, puis réessayez.",
-      "service_unavailable": "Le paiement n’est pas disponible pour le moment. Réessayez dans un instant.",
+      "service_unavailable": "Le paiement n'est pas disponible pour le moment. Réessayez dans un instant.",
       "rate_limited": "Trop de tentatives. Patientez quelques minutes, puis réessayez.",
-      "generic": "Le paiement n’est pas passé. Rien n’a été débité : réessayez."
+      "generic": "Le paiement n'est pas passé. Rien n'a été débité : réessayez."
     }
   },
   "complete": {
@@ -218,7 +233,7 @@
   },
   "orders": {
     "title": "Vos commandes",
-    "empty": "Vous n’avez pas encore passé de commande.",
+    "empty": "Vous n'avez pas encore passé de commande.",
     "back": "Toutes vos commandes",
     "number": "Commande {number}",
     "placedOn": "Passée le {date}",
@@ -243,5 +258,14 @@
       "error": "Erreur",
       "unknown": "En cours"
     }
+  },
+  "footer": {
+    "shop": "Boutique",
+    "builtWith": "Créé avec le web template de Kreezalid",
+    "source": "Code source sur GitHub"
+  },
+  "api": {
+    "toggle": "Voir les appels API",
+    "label": "Appel API de ce bloc"
   }
 }

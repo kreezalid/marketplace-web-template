@@ -13,8 +13,18 @@
   },
   "home": {
     "categories": "Nach Kategorie stöbern",
-    "listings": "Angebote",
-    "browseAll": "Alle Angebote ansehen"
+    "browseAll": "Alle Angebote ansehen",
+    "sellers": "Unsere Verkäufer",
+    "from": "Aus {city}",
+    "promises": {
+      "cartTitle": "Ein Warenkorb, mehrere Verkäufer",
+      "cartText": "Kaufen Sie bei mehreren Verkäufern mit einer einzigen Zahlung. Jeder versendet seine Bestellung selbst.",
+      "chargeTitle": "Abbuchung bei Annahme",
+      "chargeText": "Der Betrag wird auf Ihrer Karte reserviert und abgebucht, sobald der Verkäufer die Bestellung annimmt.",
+      "cardTitle": "Sichere Kartenzahlung",
+      "cardText": "Ihre Kartendaten gehen direkt an Stripe. Diese Website sieht sie nie."
+    },
+    "selection": "Unsere Auswahl"
   },
   "search": {
     "title": "Suche",
@@ -56,7 +66,10 @@
     "addToCart": "In den Warenkorb",
     "quantity": "Menge",
     "variant": "Option",
-    "chooseVariant": "Wählen Sie eine Option"
+    "chooseVariant": "Wählen Sie eine Option",
+    "delivery": "Lieferung",
+    "moreFrom": "Mehr von {name}",
+    "similar": "Das könnte Ihnen auch gefallen"
   },
   "seller": {
     "listings": "Angebote",
@@ -153,7 +166,9 @@
     "noAddresses": "Noch keine gespeicherte Adresse.",
     "delete": "Löschen",
     "add": "Adresse speichern",
-    "seeOrders": "Ihre Bestellungen ansehen"
+    "seeOrders": "Ihre Bestellungen ansehen",
+    "hello": "Hallo {name}",
+    "recentOrders": "Letzte Bestellungen"
   },
   "address": {
     "description": "Name dieser Adresse (optional)",
@@ -243,5 +258,14 @@
       "error": "Fehler",
       "unknown": "In Bearbeitung"
     }
+  },
+  "footer": {
+    "shop": "Shop",
+    "builtWith": "Erstellt mit dem Kreezalid Web Template",
+    "source": "Quellcode auf GitHub"
+  },
+  "api": {
+    "toggle": "API-Aufrufe anzeigen",
+    "label": "API-Aufruf hinter diesem Block"
   }
 }

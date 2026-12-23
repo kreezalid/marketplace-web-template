@@ -3,16 +3,22 @@ import { headers } from 'next/headers';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { CSSProperties } from 'react';
+import { AccountMenu } from '@/components/account-menu';
+import { ApiToggle } from '@/components/api-call';
+import { FormContext } from '@/components/forms';
+import { signOut } from '@/lib/actions';
 import { getCart, itemCount } from '@/lib/cart';
 import { getCategories } from '@/lib/catalog';
 import { siteUrl } from '@/lib/config';
 import { isLocale, type Locale, locales, PATHNAME_HEADER } from '@/lib/i18n';
 import { getTranslator } from '@/lib/messages';
 import { paths, switchLocale } from '@/lib/paths';
-import { hasSession } from '@/lib/session';
+import { initials, shortName } from '@/lib/people';
+import { getMember } from '@/lib/session';
 import { theme } from '@/theme.config';
 import '../globals.css';
 
+const TEMPLATE_URL = 'https://github.com/kreezalid/marketplace-web-template';
 const LANGUAGE_NAMES: Record<Locale, string> = { en: 'English', fr: 'Français', de: 'Deutsch', es: 'Español' };
 
 export async function generateMetadata({ params }: LayoutProps<'/[locale]'>): Promise<Metadata> {
@@ -31,10 +37,10 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
     notFound();
   }
   const t = getTranslator(locale);
-  const [categories, requestHeaders, signedIn, cart] = await Promise.all([
+  const [categories, requestHeaders, member, cart] = await Promise.all([
     getCategories(locale),
     headers(),
-    hasSession(),
+    getMember(locale),
     // The header must not fail with the cart: without an answer, it shows no count.
     getCart(locale).catch(() => null),
   ]);
@@ -44,14 +50,15 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
   const style = Object.fromEntries([
     ...Object.entries(theme.colors).map(([name, value]) => [`--theme-${name}`, value]),
     ['--theme-font', theme.font],
+    ['--theme-display-font', theme.displayFont],
   ]) as CSSProperties;
 
   return (
     <html lang={locale} style={style}>
-      <body className="flex min-h-screen flex-col font-sans antialiased">
+      <body className="group/page flex min-h-screen flex-col font-sans antialiased">
         <header className="border-b border-line bg-surface">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-4">
-            <Link href={paths.home(locale)} className="text-lg font-semibold tracking-tight">
+            <Link href={paths.home(locale)} className="font-display text-xl font-semibold tracking-tight">
               {theme.logo ? (
                 <img src={theme.logo.src} alt={theme.name} width={theme.logo.width} height={theme.logo.height} />
               ) : (
@@ -74,9 +81,28 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
               </button>
             </form>
             <nav aria-label={t('nav.account')} className="ml-auto flex items-center gap-4 text-sm sm:ml-0">
-              <Link href={signedIn ? paths.account(locale) : paths.signIn(locale)} className="hover:text-accent">
-                {signedIn ? t('nav.account') : t('nav.signIn')}
-              </Link>
+              {member ? (
+                <AccountMenu
+                  name={shortName(member)}
+                  initials={initials(member.first_name || member.public_name, member.last_name)}
+                  label={t('nav.account')}
+                  links={[
+                    { href: paths.account(locale), label: t('account.title') },
+                    { href: paths.orders(locale), label: t('orders.title') },
+                  ]}
+                >
+                  <form action={signOut}>
+                    <FormContext locale={locale} />
+                    <button type="submit" className="w-full cursor-pointer px-4 py-2 text-left hover:bg-paper">
+                      {t('auth.signOut')}
+                    </button>
+                  </form>
+                </AccountMenu>
+              ) : (
+                <Link href={paths.signIn(locale)} className="hover:text-accent">
+                  {t('nav.signIn')}
+                </Link>
+              )}
               <Link
                 href={paths.cart(locale)}
                 aria-label={count > 0 ? t('nav.cartCount', { count }) : t('nav.cart')}
@@ -105,27 +131,69 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
 
         <footer className="border-t border-line bg-surface">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-6 text-sm text-muted">
-            <span>{theme.name}</span>
-            <nav aria-label={t('nav.language')}>
-              <ul className="flex gap-4">
-                {locales.map((other) => (
-                  <li key={other}>
-                    <Link
-                      href={switchLocale(pathname, other)}
-                      hrefLang={other}
-                      lang={other}
-                      aria-current={other === locale ? 'true' : undefined}
-                      className={other === locale ? 'font-semibold text-ink' : 'hover:text-ink'}
-                    >
-                      {LANGUAGE_NAMES[other]}
+          <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm sm:grid-cols-3">
+            <div>
+              <p className="font-display text-lg font-semibold">{theme.name}</p>
+              <p className="mt-2 max-w-xs text-muted">{theme.tagline[locale]}</p>
+            </div>
+            <nav aria-label={t('footer.shop')}>
+              <p className="font-medium">{t('footer.shop')}</p>
+              <ul className="mt-3 space-y-2 text-muted">
+                {categories.slice(0, 6).map((category) => (
+                  <li key={category.id}>
+                    <Link href={paths.category(locale, category)} className="hover:text-ink">
+                      {category.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            <nav aria-label={t('account.title')}>
+              <p className="font-medium">{t('nav.account')}</p>
+              <ul className="mt-3 space-y-2 text-muted">
+                {[
+                  member ? { href: paths.account(locale), label: t('account.title') } : { href: paths.signIn(locale), label: t('nav.signIn') },
+                  member ? { href: paths.orders(locale), label: t('orders.title') } : { href: paths.signUp(locale), label: t('auth.createAccount') },
+                  { href: paths.cart(locale), label: t('cart.title') },
+                ].map((link) => (
+                  <li key={link.href}>
+                    <Link href={link.href} className="hover:text-ink">
+                      {link.label}
                     </Link>
                   </li>
                 ))}
               </ul>
             </nav>
           </div>
+          <div className="border-t border-line">
+            <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-5 text-sm text-muted">
+              <p>
+                {t('footer.builtWith')} ·{' '}
+                <a href={TEMPLATE_URL} className="underline hover:text-ink">
+                  {t('footer.source')}
+                </a>
+              </p>
+              <nav aria-label={t('nav.language')}>
+                <ul className="flex gap-4">
+                  {locales.map((other) => (
+                    <li key={other}>
+                      <Link
+                        href={switchLocale(pathname, other)}
+                        hrefLang={other}
+                        lang={other}
+                        aria-current={other === locale ? 'true' : undefined}
+                        className={other === locale ? 'font-semibold text-ink' : 'hover:text-ink'}
+                      >
+                        {LANGUAGE_NAMES[other]}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            </div>
+          </div>
         </footer>
+        <ApiToggle t={t} />
       </body>
     </html>
   );

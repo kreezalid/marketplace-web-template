@@ -1,8 +1,9 @@
-import type { CatalogSearchResult } from '@kreezalid/sdk/front';
+import type { CatalogSearchQuery, CatalogSearchResult } from '@kreezalid/sdk/front';
 import Link from 'next/link';
 import type { Locale, Translate } from '@/lib/i18n';
 import { paths } from '@/lib/paths';
 import { href, type SearchState } from '@/lib/search-params';
+import { ApiCall } from './api-call';
 import { ListingGrid } from './listing-card';
 import { Pagination } from './pagination';
 
@@ -99,12 +100,14 @@ function AttributeFilter({ facet, state, t }: { facet: AttributeFacet; state: Se
  * whose fields lib/search-params.ts reads back, so the page works without JavaScript and
  * every filtered page has its own address.
  */
-export function SearchView({ locale, t, path, state, result, heading, intro }: {
+export function SearchView({ locale, t, path, state, query, result, heading, intro }: {
   locale: Locale;
   t: Translate;
   /** Where the form is sent: the search page or the category page. */
   path: string;
   state: SearchState;
+  /** What was asked of the API, for the "Show the API calls" switch. */
+  query: CatalogSearchQuery;
   result: CatalogSearchResult;
   heading: string;
   intro?: React.ReactNode;
@@ -121,81 +124,93 @@ export function SearchView({ locale, t, path, state, result, heading, intro }: {
       <p className="mt-1 text-sm text-muted" role="status">
         {total === 1 ? t('search.result') : t('search.results', { count: total })}
       </p>
+      <ApiCall t={t} http="GET /front_api/v1/catalog/listings" sdk={`const { listings, facets, pagination } = await front.catalog.search(${JSON.stringify(query, null, 2)});`} />
 
       <div className="mt-6 grid gap-8 md:grid-cols-[16rem_1fr]">
         <aside>
-          {(facets.categories ?? []).length > 0 && (
-            <nav aria-label={t('search.subcategories')} className="mb-6">
-              <h2 className="mb-2 text-sm font-medium">{t('search.subcategories')}</h2>
-              <ul className="space-y-1 text-sm">
-                {(facets.categories ?? []).map((category) => (
-                  <li key={category.id} className="flex justify-between gap-2">
-                    <Link href={paths.category(locale, category)} className="text-accent hover:underline">
-                      {category.title}
-                    </Link>
-                    <span className="text-xs text-muted">{category.count}</span>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          )}
-
-          <form action={path} method="get" className="space-y-5 rounded-lg border border-line bg-surface p-4">
-            <h2 className="text-sm font-semibold">{t('search.filters')}</h2>
-            {state.q && <input type="hidden" name="q" value={state.q} />}
-
-            {orderTypes.length > 0 && (
-              <fieldset className="space-y-1">
-                <legend className="text-sm font-medium">{t('search.kind')}</legend>
-                {[{ slug: '', title: t('search.any'), count: undefined }, ...orderTypes].map((type) => (
-                  <label key={type.slug ?? ''} className="flex items-center gap-2 text-sm">
-                    <input type="radio" name="order_type" value={type.slug ?? ''} defaultChecked={(state.orderType ?? '') === (type.slug ?? '')} />
-                    <span className="flex-1">{type.title}</span>
-                    {type.count !== undefined && <span className="text-xs text-muted">{type.count}</span>}
-                  </label>
-                ))}
-              </fieldset>
-            )}
-
-            {(facets.price || state.priceMin !== undefined || state.priceMax !== undefined) && (
-              <RangeInputs
-                name="price_"
-                label={t('search.price')}
-                min={facets.price?.min}
-                max={facets.price?.max}
-                valueMin={state.priceMin}
-                valueMax={state.priceMax}
-                t={t}
-              />
-            )}
-
-            {(facets.attributes ?? []).map((facet) => (
-              <AttributeFilter key={facet.alias} facet={facet} state={state} t={t} />
-            ))}
-
-            {sortOptions.length > 0 && (
-              <label className="block space-y-1 text-sm font-medium">
-                {t('search.sort')}
-                <select name="sort" defaultValue={state.sort ?? sortOptions.find((option) => option.selected)?.handle ?? ''} className={field}>
-                  <option value="">{t('search.sortDefault')}</option>
-                  {sortOptions.map((option) => (
-                    <option key={option.handle} value={option.handle}>
-                      {option.title}
-                    </option>
+          {/* On a phone the filters start folded: a checkbox opens them, without a script. */}
+          <input id="show-filters" type="checkbox" className="peer sr-only" />
+          <label
+            htmlFor="show-filters"
+            className="flex cursor-pointer justify-between rounded-lg border border-line bg-surface px-4 py-3 text-sm font-medium peer-focus-visible:outline-2 peer-focus-visible:outline-accent md:hidden"
+          >
+            {t('search.filters')}
+            <span aria-hidden="true">▾</span>
+          </label>
+          <div className="mt-4 hidden peer-checked:block md:mt-0 md:block">
+            {(facets.categories ?? []).length > 0 && (
+              <nav aria-label={t('search.subcategories')} className="mb-6">
+                <h2 className="mb-2 text-sm font-medium">{t('search.subcategories')}</h2>
+                <ul className="space-y-1 text-sm">
+                  {(facets.categories ?? []).map((category) => (
+                    <li key={category.id} className="flex justify-between gap-2">
+                      <Link href={paths.category(locale, category)} className="text-accent hover:underline">
+                        {category.title}
+                      </Link>
+                      <span className="text-xs text-muted">{category.count}</span>
+                    </li>
                   ))}
-                </select>
-              </label>
+                </ul>
+              </nav>
             )}
 
-            <div className="flex items-center justify-between gap-3">
-              <button type="submit" className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-on-accent">
-                {t('search.apply')}
-              </button>
-              <Link href={href(path, { page: 1, q: state.q, lists: {}, ranges: {}, toggles: {} })} className="text-sm text-muted hover:text-ink">
-                {t('search.clear')}
-              </Link>
-            </div>
-          </form>
+            <form action={path} method="get" className="space-y-5 rounded-lg border border-line bg-surface p-4">
+              <h2 className="text-sm font-semibold">{t('search.filters')}</h2>
+              {state.q && <input type="hidden" name="q" value={state.q} />}
+
+              {orderTypes.length > 0 && (
+                <fieldset className="space-y-1">
+                  <legend className="text-sm font-medium">{t('search.kind')}</legend>
+                  {[{ slug: '', title: t('search.any'), count: undefined }, ...orderTypes].map((type) => (
+                    <label key={type.slug ?? ''} className="flex items-center gap-2 text-sm">
+                      <input type="radio" name="order_type" value={type.slug ?? ''} defaultChecked={(state.orderType ?? '') === (type.slug ?? '')} />
+                      <span className="flex-1">{type.title}</span>
+                      {type.count !== undefined && <span className="text-xs text-muted">{type.count}</span>}
+                    </label>
+                  ))}
+                </fieldset>
+              )}
+
+              {(facets.price || state.priceMin !== undefined || state.priceMax !== undefined) && (
+                <RangeInputs
+                  name="price_"
+                  label={t('search.price')}
+                  min={facets.price?.min}
+                  max={facets.price?.max}
+                  valueMin={state.priceMin}
+                  valueMax={state.priceMax}
+                  t={t}
+                />
+              )}
+
+              {(facets.attributes ?? []).map((facet) => (
+                <AttributeFilter key={facet.alias} facet={facet} state={state} t={t} />
+              ))}
+
+              {sortOptions.length > 0 && (
+                <label className="block space-y-1 text-sm font-medium">
+                  {t('search.sort')}
+                  <select name="sort" defaultValue={state.sort ?? sortOptions.find((option) => option.selected)?.handle ?? ''} className={field}>
+                    <option value="">{t('search.sortDefault')}</option>
+                    {sortOptions.map((option) => (
+                      <option key={option.handle} value={option.handle}>
+                        {option.title}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+
+              <div className="flex items-center justify-between gap-3">
+                <button type="submit" className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-on-accent">
+                  {t('search.apply')}
+                </button>
+                <Link href={href(path, { page: 1, q: state.q, lists: {}, ranges: {}, toggles: {} })} className="text-sm text-muted hover:text-ink">
+                  {t('search.clear')}
+                </Link>
+              </div>
+            </form>
+          </div>
         </aside>
 
         <section aria-label={heading}>

@@ -41,4 +41,6 @@ export const theme = {
   },
   /** CSS font stack of the whole site. */
   font: 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+  /** CSS font stack of the titles. Fraunces is installed from npm and loaded in app/globals.css. */
+  displayFont: '"Fraunces Variable", Georgia, serif',
 };

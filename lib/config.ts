@@ -67,5 +67,10 @@ export function visitorIp(header: (name: string) => string | null): string | und
   return value ? value : undefined;
 }
 
+/** Whether the pages can show the Front API call behind each block, for a demo: see components/api-call.tsx. */
+export function showApiCalls(): boolean {
+  return process.env.SHOW_API_CALLS?.trim() === 'true';
+}
+
 /** Seconds a catalog response is reused before the API is asked again. */
 export const CATALOG_REVALIDATE = 60;

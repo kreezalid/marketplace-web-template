@@ -2,14 +2,17 @@ import type { CatalogListing } from '@kreezalid/sdk/front';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
+import { ApiCall } from '@/components/api-call';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { buttonClass, FormContext, FormMessages, inputClass } from '@/components/forms';
+import { ListingGrid } from '@/components/listing-card';
 import { addToCart } from '@/lib/actions';
 import { getCategories, getListing, searchCatalog } from '@/lib/catalog';
 import { categoryTrail } from '@/lib/categories';
 import { siteUrl } from '@/lib/config';
 import type { Locale, Translate } from '@/lib/i18n';
 import { getTranslator } from '@/lib/messages';
+import { formatMoney } from '@/lib/money';
 import { idFromSegment, paths } from '@/lib/paths';
 import { originalPrice, price } from '@/lib/price';
 import { localeAlternates } from '@/lib/seo';
@@ -17,6 +20,8 @@ import { formState } from '@/lib/page-messages';
 import { summary, toParagraphs } from '@/lib/text';
 
 type Props = PageProps<'/[locale]/listings/[listing]'>;
+
+const RELATED_SHOWN = 4;
 
 async function load(props: Props) {
   const { locale: raw, listing: segment } = await props.params;
@@ -139,6 +144,39 @@ function Price({ listing, t }: { listing: CatalogListing; t: Translate }) {
   );
 }
 
+/** The delivery methods the seller offers, with the price for one item. */
+function Delivery({ listing, locale, t }: { listing: CatalogListing; locale: Locale; t: Translate }) {
+  const methods = (listing.shipping_methods ?? []).filter((method) => method.title);
+  if (methods.length === 0) {
+    return null;
+  }
+  return (
+    <section>
+      <h2 className="mb-2 text-lg font-semibold">{t('listing.delivery')}</h2>
+      <ul className="divide-y divide-line rounded-lg border border-line bg-surface text-sm">
+        {methods.map((method) => (
+          <li key={method.id} className="flex justify-between gap-4 px-4 py-3">
+            <span>{method.title}</span>
+            <span className="text-muted">{Number(method.price ?? 0) === 0 ? t('cart.free') : formatMoney(method.price, listing.currency, locale)}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function Related({ title, listings, locale, t }: { title: string; listings: CatalogListing[]; locale: Locale; t: Translate }) {
+  if (listings.length === 0) {
+    return null;
+  }
+  return (
+    <section className="mt-16">
+      <h2 className="mb-5 text-2xl font-semibold tracking-tight">{title}</h2>
+      <ListingGrid listings={listings} locale={locale} t={t} />
+    </section>
+  );
+}
+
 export default async function ListingPage(props: Props) {
   const { locale, segment, listing } = await load(props);
   const { errorKey } = formState(await props.searchParams);
@@ -150,14 +188,20 @@ export default async function ListingPage(props: Props) {
   const t = getTranslator(locale);
   const categoryId = listing.category?.id;
   // The category's filters name the attributes in the marketplace's own words.
-  const [tree, facets] = await Promise.all([
+  const seller = listing.owner ?? listing.supplier ?? listing.user ?? null;
+  const [tree, category, shop] = await Promise.all([
     getCategories(locale),
-    categoryId ? searchCatalog(locale, { category_id: categoryId, limit: 1 }).then((result) => result.facets) : undefined,
+    categoryId ? searchCatalog(locale, { category_id: categoryId, limit: RELATED_SHOWN + 1 }) : undefined,
+    seller?.id ? searchCatalog(locale, { seller_id: seller.id, limit: RELATED_SHOWN * 2 + 1 }) : undefined,
   ]);
+  const facets = category?.facets;
+  // The limits above leave room for the listings taken out here: this one, and those already shown.
+  const similar = (category?.listings ?? []).filter((other) => other.id !== listing.id).slice(0, RELATED_SHOWN);
+  const shown = new Set([listing.id, ...similar.map((other) => other.id)]);
+  const sameSeller = (shop?.listings ?? []).filter((other) => !shown.has(other.id)).slice(0, RELATED_SHOWN);
   const titles = new Map((facets?.attributes ?? []).map((facet) => [facet.alias, facet.title]));
   const trail = categoryId ? categoryTrail(tree, categoryId) : [];
   const gallery = images(listing);
-  const seller = listing.owner ?? listing.supplier ?? listing.user ?? null;
   const rows = attributeRows(listing, titles);
 
   return (
@@ -199,6 +243,7 @@ export default async function ListingPage(props: Props) {
           <header className="space-y-3">
             <h1 className="text-3xl font-semibold tracking-tight">{listing.title}</h1>
             <Price listing={listing} t={t} />
+            <ApiCall t={t} http={`GET /front_api/v1/catalog/listings/${listing.id}`} sdk={`const listing = await front.catalog.get(${listing.id});`} />
             {typeof listing.quantity === 'number' && listing.settings?.stock_enabled && (
               <p className="text-sm text-muted">{listing.quantity > 0 ? t('listing.inStock') : t('listing.outOfStock')}</p>
             )}
@@ -206,6 +251,7 @@ export default async function ListingPage(props: Props) {
 
           <FormMessages t={t} errorKey={errorKey} />
           <AddToCart listing={listing} locale={locale} back={path} t={t} />
+          <ApiCall t={t} http="POST /front_api/v1/carts/{url_key}" sdk={`await front.carts.addItem(cart.url_key, { listing_id: ${listing.id}, quantity: 1 });`} />
 
           {seller?.key && (
             <section className="flex items-center gap-3 rounded-lg border border-line bg-surface p-4">
@@ -218,7 +264,6 @@ export default async function ListingPage(props: Props) {
               </div>
             </section>
           )}
-
 
           {toParagraphs(listing.description).length > 0 && (
             <section>
@@ -244,8 +289,12 @@ export default async function ListingPage(props: Props) {
               </dl>
             </section>
           )}
+
+          <Delivery listing={listing} locale={locale} t={t} />
         </div>
       </article>
+      <Related title={t('listing.similar')} listings={similar} locale={locale} t={t} />
+      <Related title={t('listing.moreFrom', { name: seller?.public_name ?? '' })} listings={sameSeller} locale={locale} t={t} />
       <script
         type="application/ld+json"
         // JSON.stringify does not escape `<`: a title holding `</script>` would close the tag.

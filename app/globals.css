@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/fraunces';
 
 /* The values come from theme.config.ts, written into the page by app/[locale]/layout.tsx. */
 @theme inline {
@@ -10,11 +11,17 @@
   --color-accent: var(--theme-accent);
   --color-on-accent: var(--theme-on-accent);
   --font-sans: var(--theme-font);
+  --font-display: var(--theme-display-font);
 }
 
 body {
   background: var(--color-paper);
   color: var(--color-ink);
+}
+
+h1,
+h2 {
+  font-family: var(--font-display);
 }
 
 :focus-visible {

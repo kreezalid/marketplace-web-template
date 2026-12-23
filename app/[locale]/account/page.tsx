@@ -2,14 +2,20 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { AddressForm, AddressLines } from '@/components/address-form';
+import { ApiCall } from '@/components/api-call';
 import { FormContext, FormMessages, secondaryButtonClass } from '@/components/forms';
+import { OrderStatus, sellerName } from '@/components/order-summary';
+import { formatDate } from '@/lib/dates';
 import { deleteAddress, signOut } from '@/lib/actions';
 import type { Locale } from '@/lib/i18n';
 import { getTranslator } from '@/lib/messages';
 import { withQuery } from '@/lib/navigation';
 import { formState } from '@/lib/page-messages';
 import { paths } from '@/lib/paths';
+import { shortName } from '@/lib/people';
 import { getMember, memberClient } from '@/lib/session';
+
+const ORDERS_SHOWN = 3;
 
 export async function generateMetadata({ params }: PageProps<'/[locale]/account'>): Promise<Metadata> {
   const { locale } = await params;
@@ -24,14 +30,19 @@ export default async function AccountPage({ params, searchParams }: PageProps<'/
     redirect(withQuery(paths.signIn(locale), { next: paths.account(locale) }));
   }
   const { errorKey } = formState(await searchParams);
-  const addresses = await (await memberClient(locale)).checkoutAddresses.list();
+  const front = await memberClient(locale);
+  const [addresses, orders] = await Promise.all([
+    front.checkoutAddresses.list(),
+    // A member who also sells gets their sales from the same route: `customer_id` keeps their purchases.
+    front.orders.list({ customer_id: String(member.id), limit: ORDERS_SHOWN }),
+  ]);
   const name = [member.first_name, member.last_name].filter(Boolean).join(' ') || member.public_name;
 
   return (
     <div className="mx-auto max-w-3xl space-y-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{t('account.title')}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">{t('account.hello', { name: shortName(member) })}</h1>
           <p className="text-muted">
             {name} · {member.email}
           </p>
@@ -45,11 +56,34 @@ export default async function AccountPage({ params, searchParams }: PageProps<'/
       </header>
       <FormMessages t={t} errorKey={errorKey} />
 
-      <section className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-surface p-4">
-        <h2 className="text-lg font-semibold">{t('orders.title')}</h2>
-        <Link href={paths.orders(locale)} className="text-sm font-medium text-accent hover:underline">
-          {t('account.seeOrders')}
-        </Link>
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
+          <h2 className="text-lg font-semibold">{t('account.recentOrders')}</h2>
+          {orders.data.length > 0 && (
+            <Link href={paths.orders(locale)} className="text-sm font-medium text-accent hover:underline">
+              {t('account.seeOrders')}
+            </Link>
+          )}
+        </div>
+        <ApiCall t={t} http={`GET /front_api/v1/orders?limit=${ORDERS_SHOWN}`} sdk={`const { data } = await front.orders.list({ customer_id: member.id, limit: ${ORDERS_SHOWN} });`} />
+        {orders.data.length === 0 ? (
+          <p className="text-sm text-muted">{t('orders.empty')}</p>
+        ) : (
+          <ul className="divide-y divide-line rounded-lg border border-line bg-surface">
+            {orders.data.map((order) => (
+              <li key={order.id}>
+                <Link href={paths.order(locale, order.id as number)} className="flex flex-wrap items-start justify-between gap-3 p-4 hover:bg-paper">
+                  <div className="space-y-1">
+                    <p className="font-medium">{t('orders.number', { number: order.order_number ?? String(order.id) })}</p>
+                    <p className="text-sm text-muted">{[sellerName(order), formatDate(order.checkout_at, locale)].filter(Boolean).join(' · ')}</p>
+                    <OrderStatus order={order} t={t} />
+                  </div>
+                  <span className="font-medium">{order.amount_with_currency}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <section className="space-y-4">

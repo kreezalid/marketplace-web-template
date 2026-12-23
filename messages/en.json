@@ -13,8 +13,18 @@
   },
   "home": {
     "categories": "Shop by category",
-    "listings": "Listings",
-    "browseAll": "Browse all listings"
+    "browseAll": "Browse all listings",
+    "sellers": "Meet the sellers",
+    "from": "From {city}",
+    "promises": {
+      "cartTitle": "One cart, several sellers",
+      "cartText": "Buy from several sellers in a single payment. Each one ships their own order.",
+      "chargeTitle": "Charged when accepted",
+      "chargeText": "The amount is held on your card, then charged when the seller accepts the order.",
+      "cardTitle": "Secure card payment",
+      "cardText": "Your card details go straight to Stripe. This site never sees them."
+    },
+    "selection": "Our selection"
   },
   "search": {
     "title": "Search",
@@ -56,7 +66,10 @@
     "addToCart": "Add to cart",
     "quantity": "Quantity",
     "variant": "Option",
-    "chooseVariant": "Choose an option"
+    "chooseVariant": "Choose an option",
+    "delivery": "Delivery",
+    "moreFrom": "More from {name}",
+    "similar": "You may also like"
   },
   "seller": {
     "listings": "Listings",
@@ -153,7 +166,9 @@
     "noAddresses": "No saved address yet.",
     "delete": "Delete",
     "add": "Save the address",
-    "seeOrders": "See your orders"
+    "seeOrders": "See your orders",
+    "hello": "Hello {name}",
+    "recentOrders": "Recent orders"
   },
   "address": {
     "description": "Name of this address (optional)",
@@ -243,5 +258,14 @@
       "error": "Error",
       "unknown": "In progress"
     }
+  },
+  "footer": {
+    "shop": "Shop",
+    "builtWith": "Built with the Kreezalid web template",
+    "source": "Source code on GitHub"
+  },
+  "api": {
+    "toggle": "Show the API calls",
+    "label": "API call behind this block"
   }
 }

@@ -23,7 +23,8 @@ export default async function SearchPage({ params, searchParams }: PageProps<'/[
   const locale = (await params).locale as Locale;
   const state = parseSearchParams(await searchParams);
   const t = getTranslator(locale);
-  const result = await searchCatalog(locale, toCatalogQuery(state));
+  const query = toCatalogQuery(state);
+  const result = await searchCatalog(locale, query);
 
   return (
     <SearchView
@@ -31,6 +32,7 @@ export default async function SearchPage({ params, searchParams }: PageProps<'/[
       t={t}
       path={paths.search(locale)}
       state={state}
+      query={query}
       result={result}
       heading={state.q ? t('search.titleFor', { q: state.q }) : t('search.title')}
     />

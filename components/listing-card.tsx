@@ -8,7 +8,7 @@ export function ListingCard({ listing, locale, t, eager = false }: { listing: Ca
   const seller = listing.owner ?? listing.supplier ?? listing.user;
   const before = originalPrice(listing);
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-lg border border-line bg-surface">
+    <article className="group relative flex flex-col overflow-hidden rounded-xl border border-line bg-surface transition-shadow hover:shadow-md">
       <div className="aspect-square overflow-hidden bg-line">
         {listing.cover && (
           <img
@@ -17,7 +17,7 @@ export function ListingCard({ listing, locale, t, eager = false }: { listing: Ca
             width={400}
             height={400}
             loading={eager ? 'eager' : 'lazy'}
-            className="h-full w-full object-cover transition-transform group-hover:scale-105"
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
         )}
       </div>

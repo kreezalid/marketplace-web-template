@@ -42,6 +42,7 @@ KREEZALID_MARKETPLACE_URL=https://acme.mykreezalid.com
 | `KREEZALID_STOREFRONT_KEY` | for members | Storefront key of the marketplace (`sfk_…`), sent in the `X-Storefront-Key` header. Generated in the back office under Settings → API → Front API, once Kreezalid has opened the marketplace's Front API to external fronts. The public catalog works without it; signing members in needs it. On a marketplace on the Build plan, the key is what opens the Front API while the storefront stays closed to the public. |
 | `KREEZALID_SERVER_SECRET` | recommended | Server secret of the marketplace (`sfs_…`), shown once in the same screen. Sent with the key, it makes the calls count against the key's own rate limit instead of the server's IP address, and lets the API count each visitor apart (see `VISITOR_IP_HEADER`). Kept on the server: it never reaches the browser. |
 | `KREEZALID_SIGNUP_GROUP_ID` | with member groups | Id of the member group new members join, such as the buyers' group. The group must be active and open to sign-ups. Without it, accounts created on this site belong to no group. |
+| `SHOW_API_CALLS` | no | `true` adds a "Show the API calls" switch to every page: it reveals, on each block, the SDK call and the Front API request behind it. Meant for a demo. |
 | `VISITOR_IP_HEADER` | behind a proxy | The header in which a proxy you trust writes the visitor's IP address, such as `x-real-ip`. With the server secret, the API then limits failed sign-ins per visitor rather than for the whole site. On Vercel, `x-forwarded-for` is used without this setting; elsewhere, without it, no address is sent. Never name a header the visitor can write themselves. |
 
 The Stripe publishable key is not configured here: the payment endpoint returns the marketplace's own.
@@ -85,12 +86,15 @@ app/[locale]/                pages: home, search, categories, listings, sellers,
                              checkout, account and orders
 app/sitemap.ts               sitemap of the categories, listings and sellers
 components/                  listing cards, search view and filters, pagination, orders
+components/account-menu.tsx  the signed-in member's menu, in the header
+components/api-call.tsx      the calls shown when SHOW_API_CALLS is on
 components/card-payment.tsx  card form: Stripe Elements and 3-D Secure, in the browser
 lib/kreezalid.ts             SDK client for the catalog, with the response cache
 lib/session.ts               SDK client of the visitor, over the session cookie
 lib/actions.ts               Server Actions: sign-in, cart, delivery, addresses
 lib/checkout-actions.ts      Server Actions of the payment: start, confirm, 3-D Secure
 lib/catalog.ts               catalog reads, shared within a request
+lib/people.ts                names and initials, sellers of a list of listings
 lib/price.ts                 prices as plain text
 lib/search-params.ts         query string of the filter form, to and from the API
 messages/                    interface strings, one JSON file per locale
@@ -101,7 +105,7 @@ Dockerfile                   production image: a standalone Next.js server
 
 ## Customizing
 
-The template ships with the identity of its demo store, Kiln & Loom. `theme.config.ts` holds the store's name and tagline, the logo, the browser tab icon and the seven colors the pages use. Each color is a Tailwind color of the same name (`bg-accent`, `text-muted`), so a change there applies to every page. To add a language, add its JSON file to `messages/` and its code to `locales` in `lib/i18n.ts`.
+The template ships with the identity of its demo store, Kiln & Loom. `theme.config.ts` holds the store's name and tagline, the logo, the browser tab icon, the two fonts and the seven colors the pages use. The home page has no content of its own to maintain: its banner, category pictures and sellers come from the catalog. Each color is a Tailwind color of the same name (`bg-accent`, `text-muted`), so a change there applies to every page. To add a language, add its JSON file to `messages/` and its code to `locales` in `lib/i18n.ts`.
 
 ## Scripts
 

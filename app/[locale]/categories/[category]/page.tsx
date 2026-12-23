@@ -45,9 +45,10 @@ export default async function CategoryPage(props: Props) {
   }
 
   const t = getTranslator(locale);
+  const query = toCatalogQuery(state, { category_id: category.id });
   const [tree, result] = await Promise.all([
     getCategories(locale),
-    searchCatalog(locale, toCatalogQuery(state, { category_id: category.id })),
+    searchCatalog(locale, query),
   ]);
   const trail = categoryTrail(tree, category.id ?? 0).slice(0, -1);
 
@@ -66,6 +67,7 @@ export default async function CategoryPage(props: Props) {
         t={t}
         path={path}
         state={state}
+        query={query}
         result={result}
         heading={category.title ?? ''}
         intro={
