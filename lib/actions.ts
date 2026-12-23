@@ -230,15 +230,33 @@ async function currentCartKey(locale: Locale): Promise<string> {
   return key;
 }
 
+/**
+ * Takes an item out of the cart. The cart goes with its last item, and the API then answers
+ * that it does not exist: the item is gone all the same.
+ */
+async function removeItem(front: FrontClient, key: string, itemId: number): Promise<void> {
+  try {
+    await front.carts.removeItem(key, itemId);
+  } catch (error) {
+    if (!(error instanceof NotFoundError)) {
+      throw error;
+    }
+  }
+}
+
 export async function updateCartItem(form: FormData): Promise<void> {
   const { locale } = context(form);
   const key = await currentCartKey(locale);
   const itemId = integer(form, 'order_item_id');
   const quantity = Number(text(form, 'quantity'));
   if (itemId !== null) {
-    await asMember(locale, paths.cart(locale), (front) =>
-      quantity > 0 ? front.carts.updateItem(key, itemId, { quantity: Math.floor(quantity) }) : front.carts.removeItem(key, itemId),
-    );
+    await asMember(locale, paths.cart(locale), async (front) => {
+      if (quantity > 0) {
+        await front.carts.updateItem(key, itemId, { quantity: Math.floor(quantity) });
+      } else {
+        await removeItem(front, key, itemId);
+      }
+    });
   }
   redirect(paths.cart(locale));
 }
@@ -248,7 +266,7 @@ export async function removeCartItem(form: FormData): Promise<void> {
   const key = await currentCartKey(locale);
   const itemId = integer(form, 'order_item_id');
   if (itemId !== null) {
-    await asMember(locale, paths.cart(locale), (front) => front.carts.removeItem(key, itemId));
+    await asMember(locale, paths.cart(locale), (front) => removeItem(front, key, itemId));
   }
   redirect(paths.cart(locale));
 }
