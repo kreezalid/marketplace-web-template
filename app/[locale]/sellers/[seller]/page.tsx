@@ -1,6 +1,7 @@
 import type { Review } from '@kreezalid/sdk/front';
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
+import { ApiCall } from '@/components/api-call';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { ListingGrid } from '@/components/listing-card';
 import { Pagination } from '@/components/pagination';
@@ -110,6 +111,7 @@ export default async function SellerPage(props: Props) {
           )}
         </div>
       </header>
+      <ApiCall t={t} http={`GET /front_api/v1/directories/${key}`} sdk={`const seller = await front.directories.get('${key}');`} />
 
       {toParagraphs(seller.store?.description).length > 0 && (
         <section className="mt-6 max-w-3xl space-y-3">
@@ -124,6 +126,7 @@ export default async function SellerPage(props: Props) {
 
       <section className="mt-10">
         <h2 className="mb-4 text-xl font-semibold tracking-tight">{t('seller.listings')}</h2>
+        <ApiCall t={t} http={`GET /front_api/v1/catalog/listings?seller_id=${seller.id}`} sdk={`const { listings, pagination } = await front.catalog.search({ seller_id: ${seller.id}, page: ${state.page} });`} />
         {result.listings.length === 0 ? (
           <p className="text-sm text-muted">{t('seller.noListings')}</p>
         ) : (
@@ -135,6 +138,7 @@ export default async function SellerPage(props: Props) {
       {reviews && (
         <section className="mt-10">
           <h2 className="mb-4 text-xl font-semibold tracking-tight">{t('seller.reviews')}</h2>
+          <ApiCall t={t} http={`GET /front_api/v1/reviews/user/${key}?as=vendor&limit=${REVIEWS_READ}`} sdk={`const reviews = await front.reviews.listForUser('${key}', { as: 'vendor', limit: ${REVIEWS_READ} });`} />
           {reviews.length === 0 ? (
             <p className="text-sm text-muted">{t('seller.noReviews')}</p>
           ) : (

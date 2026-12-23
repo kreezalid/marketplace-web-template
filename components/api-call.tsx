@@ -1,8 +1,10 @@
 import { showApiCalls } from '@/lib/config';
 import type { Translate } from '@/lib/i18n';
+import { ApiSwitch } from './api-switch';
 
 // The "Show the API calls" mode of the demo, off unless SHOW_API_CALLS is `true`. A
-// checkbox in the layout and the `group/page` class on the body do the work: no script.
+// checkbox in the layout and the `group/page` class on the body do the work; the only
+// script keeps the checkbox checked from one page load to the next.
 
 const TOGGLE_ID = 'show-api';
 
@@ -16,7 +18,7 @@ export function ApiToggle({ t }: { t: Translate }) {
       htmlFor={TOGGLE_ID}
       className="fixed right-4 bottom-4 z-30 flex cursor-pointer items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-sm font-medium text-paper shadow-lg has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
     >
-      <input id={TOGGLE_ID} type="checkbox" className="accent-accent" />
+      <ApiSwitch id={TOGGLE_ID} />
       {t('api.toggle')}
     </label>
   );
@@ -27,10 +29,11 @@ export function ApiCall({ sdk, http, t }: { sdk: string; http: string; t: Transl
   if (!showApiCalls()) {
     return null;
   }
+  // `w-0 min-w-full`: a long call wraps in its block instead of widening the page.
   return (
-    <aside aria-label={t('api.label')} className="my-3 hidden max-w-full overflow-x-auto rounded-lg bg-ink px-4 py-3 text-left font-mono text-xs leading-relaxed text-paper group-has-[#show-api:checked]/page:block">
+    <aside aria-label={t('api.label')} className="my-3 hidden w-0 min-w-full rounded-lg bg-ink px-4 py-3 text-left font-mono text-xs leading-relaxed wrap-anywhere text-paper group-has-[#show-api:checked]/page:block">
       <p className="opacity-60">{http}</p>
-      <pre className="font-mono">{sdk}</pre>
+      <pre className="font-mono whitespace-pre-wrap">{sdk}</pre>
     </aside>
   );
 }

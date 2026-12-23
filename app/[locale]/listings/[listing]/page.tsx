@@ -24,6 +24,9 @@ import { summary, toParagraphs } from '@/lib/text';
 type Props = PageProps<'/[locale]/listings/[listing]'>;
 
 const RELATED_SHOWN = 4;
+// Room for the listings taken out of the results: this one, and those already shown.
+const SIMILAR_READ = RELATED_SHOWN + 1;
+const SAME_SELLER_READ = RELATED_SHOWN * 2 + 1;
 
 async function load(props: Props) {
   const { locale: raw, listing: segment } = await props.params;
@@ -170,13 +173,25 @@ function Delivery({ listing, locale, t }: { listing: CatalogListing; locale: Loc
   );
 }
 
-function Related({ title, listings, locale, t }: { title: string; listings: CatalogListing[]; locale: Locale; t: Translate }) {
+function Related({ title, listings, filter, locale, t }: {
+  title: string;
+  listings: CatalogListing[];
+  /** The search that found them, for the "Show the API calls" switch. */
+  filter: { name: 'category_id' | 'seller_id'; id: number | undefined; limit: number };
+  locale: Locale;
+  t: Translate;
+}) {
   if (listings.length === 0) {
     return null;
   }
   return (
     <section className="mt-16">
       <h2 className="mb-5 text-2xl font-semibold tracking-tight">{title}</h2>
+      <ApiCall
+        t={t}
+        http={`GET /front_api/v1/catalog/listings?${filter.name}=${filter.id}&limit=${filter.limit}`}
+        sdk={`const { listings } = await front.catalog.search({ ${filter.name}: ${filter.id}, limit: ${filter.limit} });`}
+      />
       <ListingGrid listings={listings} locale={locale} t={t} />
     </section>
   );
@@ -196,11 +211,10 @@ export default async function ListingPage(props: Props) {
   const seller = listing.owner ?? listing.supplier ?? listing.user ?? null;
   const [tree, category, shop] = await Promise.all([
     getCategories(locale),
-    categoryId ? searchCatalog(locale, { category_id: categoryId, limit: RELATED_SHOWN + 1 }) : undefined,
-    seller?.id ? searchCatalog(locale, { seller_id: seller.id, limit: RELATED_SHOWN * 2 + 1 }) : undefined,
+    categoryId ? searchCatalog(locale, { category_id: categoryId, limit: SIMILAR_READ }) : undefined,
+    seller?.id ? searchCatalog(locale, { seller_id: seller.id, limit: SAME_SELLER_READ }) : undefined,
   ]);
   const facets = category?.facets;
-  // The limits above leave room for the listings taken out here: this one, and those already shown.
   const similar = (category?.listings ?? []).filter((other) => other.id !== listing.id).slice(0, RELATED_SHOWN);
   const shown = new Set([listing.id, ...similar.map((other) => other.id)]);
   const sameSeller = (shop?.listings ?? []).filter((other) => !shown.has(other.id)).slice(0, RELATED_SHOWN);
@@ -298,8 +312,8 @@ export default async function ListingPage(props: Props) {
           <Delivery listing={listing} locale={locale} t={t} />
         </div>
       </article>
-      <Related title={t('listing.similar')} listings={similar} locale={locale} t={t} />
-      <Related title={t('listing.moreFrom', { name: seller?.public_name ?? '' })} listings={sameSeller} locale={locale} t={t} />
+      <Related title={t('listing.similar')} listings={similar} filter={{ name: 'category_id', id: categoryId, limit: SIMILAR_READ }} locale={locale} t={t} />
+      <Related title={t('listing.moreFrom', { name: seller?.public_name ?? '' })} listings={sameSeller} filter={{ name: 'seller_id', id: seller?.id, limit: SAME_SELLER_READ }} locale={locale} t={t} />
       <script
         type="application/ld+json"
         // JSON.stringify does not escape `<`: a title holding `</script>` would close the tag.

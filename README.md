@@ -96,7 +96,7 @@ app/[locale]/                pages: home, search, categories, listings, sellers,
 app/sitemap.ts               sitemap of the categories, listings and sellers
 components/                  listing cards, search view and filters, pagination, orders
 components/account-menu.tsx  the signed-in member's menu, in the header
-components/api-call.tsx      the calls shown when SHOW_API_CALLS is on
+components/api-call.tsx      the calls shown when SHOW_API_CALLS is on, and their switch
 components/card-payment.tsx  card form: Stripe Elements and 3-D Secure, in the browser
 lib/kreezalid.ts             SDK client for the catalog, with the response cache
 lib/session.ts               SDK client of the visitor, over the session cookie

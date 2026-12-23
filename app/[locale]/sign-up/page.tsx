@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { ApiCall } from '@/components/api-call';
 import { buttonClass, Field, FormContext, FormMessages, FormPage } from '@/components/forms';
 import { signUp } from '@/lib/actions';
 import type { Locale } from '@/lib/i18n';
@@ -49,6 +50,8 @@ export default async function SignUpPage({ params, searchParams }: PageProps<'/[
           {t('auth.signUp')}
         </button>
       </form>
+      <ApiCall t={t} http="POST /front_api/v1/account/create" sdk={`await front.account.create({ email, password, first_name, last_name, lang: '${locale}' });`} />
+      <ApiCall t={t} http="POST /front_api/v1/auth/login" sdk={`await front.auth.login({ email, password });`} />
       <p className="text-sm text-muted">
         {t('auth.haveAccount')}{' '}
         <Link href={withQuery(paths.signIn(locale), { next: target })} className="font-medium text-accent hover:underline">

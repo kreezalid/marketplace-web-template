@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { ApiCall } from '@/components/api-call';
 import { OrderStatus, sellerName } from '@/components/order-summary';
 import { single } from '@/lib/form-errors';
 import type { Locale } from '@/lib/i18n';
@@ -39,6 +40,7 @@ export default async function OrdersPage({ params, searchParams }: PageProps<'/[
         </Link>
       </nav>
       <h1 className="text-2xl font-semibold tracking-tight">{t('orders.title')}</h1>
+      <ApiCall t={t} http={`GET /front_api/v1/orders?limit=${PER_PAGE}&page=${page}`} sdk={`const { data, hasMore } = await front.orders.list({ customer_id: String(member.id), page: ${page}, limit: ${PER_PAGE} });`} />
       {result.data.length === 0 ? (
         <p className="text-muted">{t('orders.empty')}</p>
       ) : (

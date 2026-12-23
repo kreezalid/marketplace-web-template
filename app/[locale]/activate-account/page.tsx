@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { ApiCall } from '@/components/api-call';
 import { buttonClass, FormContext, FormMessages, FormPage } from '@/components/forms';
 import { activateAccount } from '@/lib/actions';
 import { single } from '@/lib/form-errors';
@@ -38,6 +39,7 @@ export default async function ActivateAccountPage({ params, searchParams }: Page
           </button>
         </form>
       )}
+      <ApiCall t={t} http="POST /front_api/v1/account/activate" sdk={`await front.account.activate({ token });`} />
     </FormPage>
   );
 }

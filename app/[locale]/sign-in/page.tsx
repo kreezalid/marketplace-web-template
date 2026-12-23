@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { ApiCall } from '@/components/api-call';
 import { buttonClass, Field, FormContext, FormMessages, FormPage } from '@/components/forms';
 import { signIn } from '@/lib/actions';
 import type { Locale } from '@/lib/i18n';
@@ -36,6 +37,7 @@ export default async function SignInPage({ params, searchParams }: PageProps<'/[
           {t('auth.signIn')}
         </button>
       </form>
+      <ApiCall t={t} http="POST /front_api/v1/auth/login" sdk={`await front.auth.login({ email, password });`} />
       <p className="text-sm">
         <Link href={paths.forgotPassword(locale)} className="text-accent hover:underline">
           {t('auth.forgot')}

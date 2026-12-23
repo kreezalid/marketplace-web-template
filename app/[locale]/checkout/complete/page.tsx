@@ -2,6 +2,7 @@ import type { Order } from '@kreezalid/sdk/front';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { ApiCall } from '@/components/api-call';
 import { buttonClass } from '@/components/forms';
 import { OrderStatus, sellerName } from '@/components/order-summary';
 import { parseOrderIds } from '@/lib/checkout';
@@ -36,6 +37,9 @@ export default async function CheckoutCompletePage({ params, searchParams }: Pag
     <div className="mx-auto max-w-2xl space-y-6">
       <h1 className="text-2xl font-semibold tracking-tight">{t('complete.title')}</h1>
       <p>{t('complete.placed', { email: member.email ?? '' })}</p>
+      {ids.length > 0 && (
+        <ApiCall t={t} http={`GET /front_api/v1/orders?id=${ids.join(',')}`} sdk={`const { data } = await front.orders.list({ id: '${ids.join(',')}', customer_id: String(member.id) });`} />
+      )}
       {orders.length > 0 && (
         <ul className="divide-y divide-line rounded-lg border border-line bg-surface">
           {orders.map((order) => (

@@ -2,6 +2,7 @@ import { AuthenticationError, type Checkout, type CheckoutBlocker, NotFoundError
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { ApiCall } from '@/components/api-call';
 import { CardPayment } from '@/components/card-payment';
 import { buttonClass, FormContext, inputClass, Notice } from '@/components/forms';
 import { deliveryAddress, OrderAddressLines, OrderDelivery, OrderLines, sellerName } from '@/components/order-summary';
@@ -132,6 +133,7 @@ export default async function CheckoutPage({ params, searchParams }: PageProps<'
       <div className="space-y-6">
         <h1 className="text-2xl font-semibold tracking-tight">{t('checkout.title')}</h1>
         {errorCode && <Notice tone="error">{t(checkoutErrorKey(errorCode))}</Notice>}
+        <ApiCall t={t} http="GET /front_api/v1/carts/{url_key}/checkout" sdk="const checkout = await front.checkout.get(cart.url_key);" />
 
         {blockers.length > 0 && (
           <section role="alert" className="space-y-3 rounded-lg border border-red-300 bg-red-50 p-4 text-sm text-red-900">
@@ -182,6 +184,7 @@ export default async function CheckoutPage({ params, searchParams }: PageProps<'
             <button type="submit" className={`${buttonClass} w-full`}>
               {t('checkout.placeOrder')}
             </button>
+            <ApiCall t={t} http="POST /front_api/v1/carts/{url_key}/checkout" sdk={`await front.checkout.start(cart.url_key, { accept_terms: true });`} />
           </form>
         ) : publishableKey ? (
           <>
@@ -199,6 +202,8 @@ export default async function CheckoutPage({ params, searchParams }: PageProps<'
               <TermsFields checkout={checkout} t={t} />
             </CardPayment>
             <p className="text-xs text-muted">{t('checkout.cardPrivacy')}</p>
+            <ApiCall t={t} http="POST /front_api/v1/carts/{url_key}/checkout" sdk={`const { payment } = await front.checkout.start(cart.url_key, { accept_terms: true });`} />
+            <ApiCall t={t} http="POST /front_api/v1/carts/{url_key}/checkout/confirm" sdk={`await front.checkout.confirm(cart.url_key, { payment_method: 'pm_…' });`} />
           </>
         ) : (
           <p className="text-sm text-muted">{t('checkout.blockers.payment_unavailable')}</p>

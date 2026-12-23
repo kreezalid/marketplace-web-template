@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
+import { ApiCall } from '@/components/api-call';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { SearchView } from '@/components/search-view';
 import { getCategories, getCategory, searchCatalog } from '@/lib/catalog';
@@ -72,6 +73,7 @@ export default async function CategoryPage(props: Props) {
         heading={category.title ?? ''}
         intro={
           <>
+            <ApiCall t={t} http={`GET /front_api/v1/categories/${category.id}`} sdk={`const category = await front.categories.get(${category.id}, { locale: '${locale}' });`} />
             {toParagraphs(category.description).map((paragraph, index) => (
               <p key={index} className="mt-2 max-w-3xl text-muted">
                 {paragraph}

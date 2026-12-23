@@ -2,6 +2,7 @@ import { NotFoundError, type Order } from '@kreezalid/sdk/front';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
+import { ApiCall } from '@/components/api-call';
 import { deliveryAddress, OrderAddressLines, OrderDelivery, OrderLines, OrderStatus, sellerName } from '@/components/order-summary';
 import type { Locale } from '@/lib/i18n';
 import { getTranslator } from '@/lib/messages';
@@ -61,6 +62,7 @@ export default async function OrderPage({ params }: PageProps<'/[locale]/account
         {order.checkout_at && <p className="text-muted">{t('orders.placedOn', { date: formatDate(order.checkout_at, locale) })}</p>}
         <OrderStatus order={order} t={t} />
       </header>
+      <ApiCall t={t} http={`GET /front_api/v1/orders/${order.id}`} sdk={`const order = await front.orders.get(${order.id});`} />
 
       <section className="space-y-3 rounded-lg border border-line bg-surface p-4">
         <h2 className="font-semibold">

@@ -54,6 +54,7 @@ export default async function AccountPage({ params, searchParams }: PageProps<'/
           </button>
         </form>
       </header>
+      <ApiCall t={t} http="GET /front_api/v1/auth/me" sdk={`const { user: member } = await front.auth.me();`} />
       <FormMessages t={t} errorKey={errorKey} />
 
       <section className="space-y-4">
@@ -65,7 +66,7 @@ export default async function AccountPage({ params, searchParams }: PageProps<'/
             </Link>
           )}
         </div>
-        <ApiCall t={t} http={`GET /front_api/v1/orders?limit=${ORDERS_SHOWN}`} sdk={`const { data } = await front.orders.list({ customer_id: member.id, limit: ${ORDERS_SHOWN} });`} />
+        <ApiCall t={t} http={`GET /front_api/v1/orders?limit=${ORDERS_SHOWN}`} sdk={`const { data } = await front.orders.list({ customer_id: String(member.id), limit: ${ORDERS_SHOWN} });`} />
         {orders.data.length === 0 ? (
           <p className="text-sm text-muted">{t('orders.empty')}</p>
         ) : (
@@ -88,6 +89,7 @@ export default async function AccountPage({ params, searchParams }: PageProps<'/
 
       <section className="space-y-4">
         <h2 className="text-lg font-semibold">{t('account.addresses')}</h2>
+        <ApiCall t={t} http="GET /front_api/v1/account/checkout-addresses" sdk="const addresses = await front.checkoutAddresses.list();" />
         {addresses.length === 0 ? (
           <p className="text-sm text-muted">{t('account.noAddresses')}</p>
         ) : (

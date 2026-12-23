@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { ApiCall } from '@/components/api-call';
 import { buttonClass, Field, FormContext, FormMessages, FormPage } from '@/components/forms';
 import { requestPasswordReset } from '@/lib/actions';
 import type { Locale } from '@/lib/i18n';
@@ -26,6 +27,7 @@ export default async function ForgotPasswordPage({ params, searchParams }: PageP
           {t('auth.sendLink')}
         </button>
       </form>
+      <ApiCall t={t} http="POST /front_api/v1/account/forgot-password" sdk={`await front.account.requestPasswordReset({ email });`} />
     </FormPage>
   );
 }

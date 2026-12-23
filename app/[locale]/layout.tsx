@@ -56,7 +56,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
 
   return (
     <html lang={locale} style={style}>
-      <body className="group/page flex min-h-screen flex-col font-sans antialiased">
+      <body className="group/page flex min-h-screen flex-col font-sans antialiased has-[#show-api]:pb-16">
         <header className="border-b border-line bg-surface">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-4">
             <Link href={paths.home(locale)} className="font-display text-xl font-semibold tracking-tight">

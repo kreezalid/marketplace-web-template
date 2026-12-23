@@ -2,6 +2,7 @@ import type { CartShippingRate, Order } from '@kreezalid/sdk/front';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AddressForm, AddressLines } from '@/components/address-form';
+import { ApiCall } from '@/components/api-call';
 import { buttonClass, FormContext, FormMessages, inputClass, secondaryButtonClass } from '@/components/forms';
 import { sellerName } from '@/components/order-summary';
 import { Pickup } from '@/components/pickup';
@@ -72,6 +73,8 @@ function Delivery({ order, rates, pickup, locale, t, currency }: {
       <button type="submit" className={secondaryButtonClass}>
         {t('cart.choose')}
       </button>
+      <ApiCall t={t} http={`GET /front_api/v1/carts/{url_key}/orders/${order.id}/available-shipping-methods`} sdk={`const methods = await front.carts.listShippingMethods(cart.url_key, ${order.id});`} />
+      <ApiCall t={t} http={`PATCH /front_api/v1/carts/{url_key}/orders/${order.id}/shipping-method`} sdk={`await front.carts.setShippingMethod(cart.url_key, ${order.id}, { shipping_method_id: method.id });`} />
     </form>
   );
 }
@@ -90,6 +93,8 @@ export default async function CartPage({ params, searchParams }: PageProps<'/[lo
         <h1 className="text-2xl font-semibold tracking-tight">{t('cart.title')}</h1>
         <FormMessages t={t} errorKey={errorKey} />
         <p className="text-muted">{t('cart.empty')}</p>
+        {/* The first "Add to cart" creates the cart. */}
+        <ApiCall t={t} http="POST /front_api/v1/carts" sdk="const cart = await front.carts.create();" />
         <Link href={paths.home(locale)} className="text-accent hover:underline">
           {t('cart.continue')}
         </Link>
@@ -112,6 +117,7 @@ export default async function CartPage({ params, searchParams }: PageProps<'/[lo
       <div className="space-y-6">
         <h1 className="text-2xl font-semibold tracking-tight">{t('cart.title')}</h1>
         <FormMessages t={t} errorKey={errorKey} />
+        <ApiCall t={t} http="GET /front_api/v1/carts/{url_key}" sdk="const cart = await front.carts.get(urlKey);" />
 
         {orders.map((order, index) => (
           <section key={order.id} className="space-y-4 rounded-lg border border-line bg-surface p-4">
@@ -158,6 +164,8 @@ export default async function CartPage({ params, searchParams }: PageProps<'/[lo
                 </li>
               ))}
             </ul>
+            <ApiCall t={t} http="PUT, DELETE /front_api/v1/carts/{url_key}/order_items/{order_item_id}" sdk={`await front.carts.updateItem(cart.url_key, item.id, { quantity: 2 });
+await front.carts.removeItem(cart.url_key, item.id);`} />
             <Delivery order={order} rates={rates[index] ?? null} pickup={pickups[index] ?? null} locale={locale} t={t} currency={currency} />
           </section>
         ))}
@@ -201,6 +209,8 @@ export default async function CartPage({ params, searchParams }: PageProps<'/[lo
                 <AddressForm locale={locale} t={t} back={paths.cart(locale)} forCart defaultCountry={member.address_country ?? undefined} />
               </div>
             </details>
+            <ApiCall t={t} http="GET /front_api/v1/account/checkout-addresses" sdk="const addresses = await front.checkoutAddresses.list();" />
+            <ApiCall t={t} http="PUT /front_api/v1/carts/{url_key}/checkout-addresses/{checkout_address_id}" sdk="await front.carts.setCheckoutAddress(cart.url_key, address.id);" />
           </section>
         ) : (
           <section className="space-y-3 rounded-lg border border-line bg-surface p-4">

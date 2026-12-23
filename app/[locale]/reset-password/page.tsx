@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { ApiCall } from '@/components/api-call';
 import { buttonClass, Field, FormContext, FormMessages, FormPage } from '@/components/forms';
 import { resetPassword } from '@/lib/actions';
 import { single } from '@/lib/form-errors';
@@ -53,6 +54,7 @@ export default async function ResetPasswordPage({ params, searchParams }: PagePr
           </button>
         </form>
       )}
+      <ApiCall t={t} http="POST /front_api/v1/account/reset-password" sdk={`await front.account.resetPassword({ token, email, password });`} />
     </FormPage>
   );
 }
