@@ -6,6 +6,7 @@ import { ApiCall } from '@/components/api-call';
 import { deliveryAddress, OrderAddressLines, OrderDelivery, OrderLines, OrderStatus, sellerName } from '@/components/order-summary';
 import type { Locale } from '@/lib/i18n';
 import { getTranslator } from '@/lib/messages';
+import { formatMoney } from '@/lib/money';
 import { withQuery } from '@/lib/navigation';
 import { idFromSegment, paths } from '@/lib/paths';
 import { getMember, memberClient } from '@/lib/session';
@@ -80,7 +81,7 @@ export default async function OrderPage({ params }: PageProps<'/[locale]/account
         {order.hand_delivery_code && <p className="text-sm">{t('orders.handDelivery', { code: order.hand_delivery_code })}</p>}
         <div className="flex justify-between border-t border-line pt-3 font-semibold">
           <span>{t('cart.total')}</span>
-          <span>{order.amount_with_currency}</span>
+          <span>{formatMoney(order.amount, order.currency, locale)}</span>
         </div>
       </section>
 

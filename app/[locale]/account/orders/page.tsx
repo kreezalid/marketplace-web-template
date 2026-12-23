@@ -6,6 +6,7 @@ import { OrderStatus, sellerName } from '@/components/order-summary';
 import { single } from '@/lib/form-errors';
 import type { Locale } from '@/lib/i18n';
 import { getTranslator } from '@/lib/messages';
+import { formatMoney } from '@/lib/money';
 import { withQuery } from '@/lib/navigation';
 import { paths } from '@/lib/paths';
 import { getMember, memberClient } from '@/lib/session';
@@ -55,7 +56,7 @@ export default async function OrdersPage({ params, searchParams }: PageProps<'/[
                   </p>
                   <OrderStatus order={order} t={t} />
                 </div>
-                <span className="font-medium">{order.amount_with_currency}</span>
+                <span className="font-medium">{formatMoney(order.amount, order.currency, locale)}</span>
               </Link>
             </li>
           ))}

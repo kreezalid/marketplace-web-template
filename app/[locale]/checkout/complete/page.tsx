@@ -8,6 +8,7 @@ import { OrderStatus, sellerName } from '@/components/order-summary';
 import { parseOrderIds } from '@/lib/checkout';
 import type { Locale } from '@/lib/i18n';
 import { getTranslator } from '@/lib/messages';
+import { formatMoney } from '@/lib/money';
 import { withQuery } from '@/lib/navigation';
 import { paths } from '@/lib/paths';
 import { getMember, memberClient } from '@/lib/session';
@@ -51,7 +52,7 @@ export default async function CheckoutCompletePage({ params, searchParams }: Pag
                 <p className="text-sm text-muted">{t('cart.soldBy', { name: sellerName(order) })}</p>
                 <OrderStatus order={order} t={t} />
               </div>
-              <span className="font-medium">{order.amount_with_currency}</span>
+              <span className="font-medium">{formatMoney(order.amount, order.currency, locale)}</span>
             </li>
           ))}
         </ul>

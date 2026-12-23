@@ -1,25 +1,20 @@
 import type { CatalogListing } from '@kreezalid/sdk/front';
-import { toParagraphs } from './text.ts';
+import { formatMoney } from './money.ts';
 
-type Priced = Pick<CatalogListing, 'formatted_price' | 'original_price' | 'price_with_currency'>;
+type Priced = Pick<CatalogListing, 'currency' | 'original_price' | 'price' | 'price_with_currency'>;
 
 /**
- * The price of a listing as plain text, or its free label. The price unit and the price
- * before discount are not in it: `formatted_price` has them, as HTML made for the hosted
- * storefront.
+ * The price of a listing, written with the conventions of the page's language as every other
+ * amount of the site is, or its free label. The API's own `price_with_currency` follows the
+ * marketplace's language: only the free label is read from it.
  */
-export function price(listing: Priced): string {
-  return listing.price_with_currency ?? '';
+export function price(listing: Priced, locale: string): string {
+  return Number(listing.price) > 0 ? formatMoney(listing.price, listing.currency, locale) : (listing.price_with_currency ?? '');
 }
 
-/**
- * The price before discount, in the marketplace's own currency format, or null. The API
- * formats it inside `formatted_price` only; `original_price` is a bare number.
- */
-export function originalPrice(listing: Priced): string | null {
-  if (!Number(listing.original_price)) {
-    return null;
-  }
-  const markup = /<span class="listing-original-price">(.*?)<\/span>/.exec(listing.formatted_price ?? '');
-  return markup ? (toParagraphs(markup[1])[0] ?? null) : null;
+/** The price before discount, or null when the listing has none. */
+export function originalPrice(listing: Priced, locale: string): string | null {
+  return Number(listing.price) > 0 && Number(listing.original_price) > 0
+    ? formatMoney(listing.original_price, listing.currency, locale)
+    : null;
 }

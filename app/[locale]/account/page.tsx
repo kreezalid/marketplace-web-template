@@ -9,6 +9,7 @@ import { formatDate } from '@/lib/dates';
 import { deleteAddress, signOut } from '@/lib/actions';
 import type { Locale } from '@/lib/i18n';
 import { getTranslator } from '@/lib/messages';
+import { formatMoney } from '@/lib/money';
 import { withQuery } from '@/lib/navigation';
 import { formState } from '@/lib/page-messages';
 import { paths } from '@/lib/paths';
@@ -79,7 +80,7 @@ export default async function AccountPage({ params, searchParams }: PageProps<'/
                     <p className="text-sm text-muted">{[sellerName(order), formatDate(order.checkout_at, locale)].filter(Boolean).join(' · ')}</p>
                     <OrderStatus order={order} t={t} />
                   </div>
-                  <span className="font-medium">{order.amount_with_currency}</span>
+                  <span className="font-medium">{formatMoney(order.amount, order.currency, locale)}</span>
                 </Link>
               </li>
             ))}

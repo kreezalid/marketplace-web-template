@@ -67,7 +67,7 @@ Browser ──► Next.js server ──► Kreezalid Front API ──► Kreezal
 - **Catalog.** Every page is rendered on the server from the public catalog endpoints (`GET /catalog/listings`, `GET /catalog/listings/{id}`), the categories, the member directory and the reviews, with no token and no admin key. Search, filters, facets and sort options come from the marketplace's own search engine, so a page lists the same listings, in the same order, as the hosted storefront.
 - **Filters.** The filter panel is a plain `GET` form whose fields `lib/search-params.ts` reads back: it works without JavaScript, and every filtered page has its own address.
 - **Caching.** Catalog responses are the same for every visitor: Next.js keeps each one for 60 seconds (`CATALOG_REVALIDATE` in `lib/config.ts`).
-- **Money.** Prices are displayed as the API formats them, as plain text (`price_with_currency`; `lib/price.ts` reads the price before discount). The template never computes a price.
+- **Money.** Amounts come from the API and are written with the conventions of the page's language (`lib/money.ts`). The template never computes a price.
 - **Content.** Listing and category texts are rendered as text, never as HTML, whatever the back office's editor stored.
 - **SEO.** Titles, descriptions, canonical URLs and `hreflang` links on every page, Product structured data on listing pages, `sitemap.xml` and `robots.txt`. Pages narrowed by a search or a filter are marked `noindex`. Every page is readable with JavaScript disabled.
 - **Languages.** Paths start with the locale (`/fr/categories/57150-arts-de-la-table`); `proxy.ts` sends a path without one to the visitor's language, from `Accept-Language`. Interface strings are translated in `messages/`; listings and categories come in the marketplace's own language, category titles translated when the marketplace provides a translation.
@@ -104,7 +104,7 @@ lib/actions.ts               Server Actions: sign-in, cart, delivery, addresses
 lib/checkout-actions.ts      Server Actions of the payment: start, confirm, 3-D Secure
 lib/catalog.ts               catalog reads, shared within a request
 lib/people.ts                names and initials, sellers of a list of listings
-lib/price.ts                 prices as plain text
+lib/price.ts                 a listing's price, or its free label
 lib/search-params.ts         query string of the filter form, to and from the API
 messages/                    interface strings, one JSON file per locale
 proxy.ts                     locale prefix on every path, renewal of the member's tokens

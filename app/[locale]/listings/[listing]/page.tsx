@@ -133,11 +133,11 @@ function AddToCart({ listing, locale, back, t }: { listing: CatalogListing; loca
   );
 }
 
-function Price({ listing, t }: { listing: CatalogListing; t: Translate }) {
-  const before = originalPrice(listing);
+function Price({ listing, locale, t }: { listing: CatalogListing; locale: Locale; t: Translate }) {
+  const before = originalPrice(listing, locale);
   return (
     <p className="text-2xl font-semibold">
-      {price(listing)}
+      {price(listing, locale)}
       {listing.price_unit && <span className="ml-1 text-base font-normal text-muted">/ {listing.price_unit}</span>}
       {before && (
         <s className="ml-3 text-base font-normal text-muted">
@@ -261,7 +261,7 @@ export default async function ListingPage(props: Props) {
         <div className="space-y-6">
           <header className="space-y-3">
             <h1 className="text-3xl font-semibold tracking-tight">{listing.title}</h1>
-            <Price listing={listing} t={t} />
+            <Price listing={listing} locale={locale} t={t} />
             <ApiCall t={t} http={`GET /front_api/v1/catalog/listings/${listing.id}`} sdk={`const listing = await front.catalog.get(${listing.id});`} />
             {typeof listing.quantity === 'number' && listing.settings?.stock_enabled && (
               <p className="text-sm text-muted">{listing.quantity > 0 ? t('listing.inStock') : t('listing.outOfStock')}</p>
