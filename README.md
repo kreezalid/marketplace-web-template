@@ -4,6 +4,8 @@ Next.js storefront for multi-vendor marketplaces running on Kreezalid, for devel
 
 It covers the buyer's side of a marketplace: home page, categories, search with filters, listing pages, seller profiles and reviews; sign-up, sign-in and password reset; a cart with listings from several sellers, a delivery method per seller and a delivery address; card payment on the page with 3-D Secure, and the buyer's orders. Not covered yet: buyer–seller messaging, the seller's space, Stripe Standard and the other payment connectors, bookings.
 
+**[Live demo](https://headless-demo.kreezalid.com)**: this template on a sample marketplace. Its "Show the API calls" switch reveals the SDK call behind each block; card payments are in Stripe's test mode.
+
 ## Stack
 
 | Layer | Choice |
