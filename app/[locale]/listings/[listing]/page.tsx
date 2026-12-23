@@ -11,6 +11,7 @@ import { siteUrl } from '@/lib/config';
 import type { Locale, Translate } from '@/lib/i18n';
 import { getTranslator } from '@/lib/messages';
 import { idFromSegment, paths } from '@/lib/paths';
+import { originalPrice, price } from '@/lib/price';
 import { localeAlternates } from '@/lib/seo';
 import { formState } from '@/lib/page-messages';
 import { summary, toParagraphs } from '@/lib/text';
@@ -123,14 +124,15 @@ function AddToCart({ listing, locale, back, t }: { listing: CatalogListing; loca
 }
 
 function Price({ listing, t }: { listing: CatalogListing; t: Translate }) {
+  const before = originalPrice(listing);
   return (
     <p className="text-2xl font-semibold">
-      {listing.formatted_price}
+      {price(listing)}
       {listing.price_unit && <span className="ml-1 text-base font-normal text-muted">/ {listing.price_unit}</span>}
-      {listing.original_price && (
+      {before && (
         <s className="ml-3 text-base font-normal text-muted">
           <span className="sr-only">{t('listing.originalPrice')} </span>
-          {listing.original_price}
+          {before}
         </s>
       )}
     </p>

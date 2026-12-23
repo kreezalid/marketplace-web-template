@@ -2,9 +2,11 @@ import type { CatalogListing } from '@kreezalid/sdk/front';
 import Link from 'next/link';
 import type { Locale, Translate } from '@/lib/i18n';
 import { paths } from '@/lib/paths';
+import { originalPrice, price } from '@/lib/price';
 
 export function ListingCard({ listing, locale, t, eager = false }: { listing: CatalogListing; locale: Locale; t: Translate; eager?: boolean }) {
   const seller = listing.owner ?? listing.supplier ?? listing.user;
+  const before = originalPrice(listing);
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-lg border border-line bg-surface">
       <div className="aspect-square overflow-hidden bg-line">
@@ -28,11 +30,12 @@ export function ListingCard({ listing, locale, t, eager = false }: { listing: Ca
         </h3>
         {seller?.public_name && <p className="text-xs text-muted">{seller.public_name}</p>}
         <p className="mt-auto pt-1 text-sm font-semibold">
-          {listing.formatted_price}
-          {listing.original_price && (
+          {price(listing)}
+          {listing.price_unit && <span className="ml-1 font-normal text-muted">/ {listing.price_unit}</span>}
+          {before && (
             <s className="ml-2 font-normal text-muted">
               <span className="sr-only">{t('listing.originalPrice')} </span>
-              {listing.original_price}
+              {before}
             </s>
           )}
         </p>
