@@ -267,5 +267,9 @@
   "api": {
     "toggle": "API-Aufrufe anzeigen",
     "label": "API-Aufruf hinter diesem Block"
+  },
+  "pickup": {
+    "at": "Abholort: {address}",
+    "map": "Auf der Karte ansehen"
   }
 }

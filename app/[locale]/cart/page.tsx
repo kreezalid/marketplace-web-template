@@ -4,8 +4,10 @@ import Link from 'next/link';
 import { AddressForm, AddressLines } from '@/components/address-form';
 import { buttonClass, FormContext, FormMessages, inputClass, secondaryButtonClass } from '@/components/forms';
 import { sellerName } from '@/components/order-summary';
+import { Pickup } from '@/components/pickup';
 import { chooseAddress, chooseShipping, removeCartItem, updateCartItem } from '@/lib/actions';
 import { cartKey, getCart } from '@/lib/cart';
+import { getOrderPickup, type OrderPickup } from '@/lib/catalog';
 import type { Locale, Translate } from '@/lib/i18n';
 import { getTranslator } from '@/lib/messages';
 import { formatMoney } from '@/lib/money';
@@ -20,9 +22,10 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/cart'>):
 }
 
 /** The delivery of one order: its method, chosen from the ones the API offers for it. */
-function Delivery({ order, rates, locale, t, currency }: {
+function Delivery({ order, rates, pickup, locale, t, currency }: {
   order: Order;
   rates: CartShippingRate[] | null;
+  pickup: OrderPickup | null;
   locale: Locale;
   t: Translate;
   currency: string | undefined;
@@ -50,13 +53,20 @@ function Delivery({ order, rates, locale, t, currency }: {
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium">{t('cart.delivery')}</legend>
         {rates.map((rate) => (
-          <label key={rate.id} className="flex items-start gap-2 text-sm">
-            <input type="radio" name="shipping_method_id" value={rate.id} defaultChecked={rate.id === current?.id} required className="mt-1" />
-            <span>
-              <span className="font-medium">{rate.title}</span>, {price(rate.shipping_amount)}
-              {rate.description && <span className="block text-muted">{rate.description}</span>}
-            </span>
-          </label>
+          <div key={rate.id}>
+            <label className="flex items-start gap-2 text-sm">
+              <input type="radio" name="shipping_method_id" value={rate.id} defaultChecked={rate.id === current?.id} required className="mt-1" />
+              <span>
+                <span className="font-medium">{rate.title}</span>, {price(rate.shipping_amount)}
+                {rate.description && <span className="block text-muted">{rate.description}</span>}
+              </span>
+            </label>
+            {pickup && rate.id && pickup.methodIds.includes(rate.id) && (
+              <div className="ml-6">
+                <Pickup place={pickup.place} t={t} />
+              </div>
+            )}
+          </div>
         ))}
       </fieldset>
       <button type="submit" className={secondaryButtonClass}>
@@ -87,6 +97,7 @@ export default async function CartPage({ params, searchParams }: PageProps<'/[lo
     );
   }
 
+  const pickups = await Promise.all(orders.map((order) => getOrderPickup(locale, order)));
   // The delivery methods and the address book need a member: the API refuses them to a visitor.
   const front = member && key ? await memberClient(locale) : null;
   const [rates, addresses] = await Promise.all([
@@ -147,7 +158,7 @@ export default async function CartPage({ params, searchParams }: PageProps<'/[lo
                 </li>
               ))}
             </ul>
-            <Delivery order={order} rates={rates[index] ?? null} locale={locale} t={t} currency={currency} />
+            <Delivery order={order} rates={rates[index] ?? null} pickup={pickups[index] ?? null} locale={locale} t={t} currency={currency} />
           </section>
         ))}
 

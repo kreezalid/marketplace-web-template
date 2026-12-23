@@ -87,7 +87,7 @@ export default async function SellerPage(props: Props) {
     searchCatalog(locale, { seller_id: seller.id, page: state.page }),
     getSellerReviews(locale, key),
   ]);
-  const average = rating(reviews);
+  const average = rating(reviews ?? []);
   const name = seller.public_name ?? '';
 
   return (
@@ -100,7 +100,7 @@ export default async function SellerPage(props: Props) {
         {seller.avatar && <img src={seller.avatar} alt="" width={80} height={80} className="h-20 w-20 rounded-full border border-line object-cover" />}
         <div>
           <h1 className="text-3xl font-semibold tracking-tight">{name}</h1>
-          {average !== null && (
+          {reviews && average !== null && (
             <p className="mt-1 text-sm text-muted">
               {t('seller.rating', { rating: new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(average) })} ·{' '}
               {reviews.length === 1
@@ -132,18 +132,20 @@ export default async function SellerPage(props: Props) {
         {result.pagination && <Pagination path={path} state={state} page={result.pagination} t={t} />}
       </section>
 
-      <section className="mt-10">
-        <h2 className="mb-4 text-xl font-semibold tracking-tight">{t('seller.reviews')}</h2>
-        {reviews.length === 0 ? (
-          <p className="text-sm text-muted">{t('seller.noReviews')}</p>
-        ) : (
-          <ul className="grid gap-4 md:grid-cols-2">
-            {reviews.slice(0, REVIEWS_SHOWN).map((review) => (
-              <ReviewItem key={review.id} review={review} locale={locale} sellerName={name} t={t} />
-            ))}
-          </ul>
-        )}
-      </section>
+      {reviews && (
+        <section className="mt-10">
+          <h2 className="mb-4 text-xl font-semibold tracking-tight">{t('seller.reviews')}</h2>
+          {reviews.length === 0 ? (
+            <p className="text-sm text-muted">{t('seller.noReviews')}</p>
+          ) : (
+            <ul className="grid gap-4 md:grid-cols-2">
+              {reviews.slice(0, REVIEWS_SHOWN).map((review) => (
+                <ReviewItem key={review.id} review={review} locale={locale} sellerName={name} t={t} />
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
     </>
   );
 }

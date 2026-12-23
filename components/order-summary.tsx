@@ -2,9 +2,11 @@ import type { Order, OrderAddress } from '@kreezalid/sdk/front';
 import Link from 'next/link';
 import { orderStatusKey } from '@/lib/checkout';
 import type { Locale, Translate } from '@/lib/i18n';
+import { getOrderPickup } from '@/lib/catalog';
 import { formatMoney } from '@/lib/money';
 import { paths } from '@/lib/paths';
 import { AddressLines } from './address-form';
+import { Pickup } from './pickup';
 
 /** The seller of an order, as the API names them; empty when it only gives their id. */
 export function sellerName(order: Order): string {
@@ -65,8 +67,8 @@ export function OrderLines({ order, locale, currency, t }: { order: Order; local
   );
 }
 
-/** The delivery method of an order and its price, or that it needs none. */
-export function OrderDelivery({ order, locale, currency, t }: { order: Order; locale: Locale; currency: string | undefined; t: Translate }) {
+/** The delivery method of an order and its price, and where it is collected when it is; or that it needs none. */
+export async function OrderDelivery({ order, locale, currency, t }: { order: Order; locale: Locale; currency: string | undefined; t: Translate }) {
   if (order.requires_shipping === false) {
     return <p className="text-sm text-muted">{t('cart.noDelivery')}</p>;
   }
@@ -75,7 +77,13 @@ export function OrderDelivery({ order, locale, currency, t }: { order: Order; lo
     return null;
   }
   const price = Number(shipping.amount ?? 0) === 0 ? t('cart.free') : formatMoney(shipping.amount, currency, locale);
-  return <p className="text-sm">{t('cart.deliveryChosen', { method: shipping.title, price })}</p>;
+  const pickup = await getOrderPickup(locale, order);
+  return (
+    <div className="space-y-2">
+      <p className="text-sm">{t('cart.deliveryChosen', { method: shipping.title, price })}</p>
+      {pickup && shipping.id && pickup.methodIds.includes(shipping.id) && <Pickup place={pickup.place} t={t} />}
+    </div>
+  );
 }
 
 /** An order's status for its buyer, with what a card hold means while the seller decides. */

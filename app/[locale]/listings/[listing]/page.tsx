@@ -6,6 +6,7 @@ import { ApiCall } from '@/components/api-call';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { buttonClass, FormContext, FormMessages, inputClass } from '@/components/forms';
 import { ListingGrid } from '@/components/listing-card';
+import { Pickup } from '@/components/pickup';
 import { addToCart } from '@/lib/actions';
 import { getCategories, getListing, searchCatalog } from '@/lib/catalog';
 import { categoryTrail } from '@/lib/categories';
@@ -14,6 +15,7 @@ import type { Locale, Translate } from '@/lib/i18n';
 import { getTranslator } from '@/lib/messages';
 import { formatMoney } from '@/lib/money';
 import { idFromSegment, paths } from '@/lib/paths';
+import { pickupPlace } from '@/lib/pickup';
 import { originalPrice, price } from '@/lib/price';
 import { localeAlternates } from '@/lib/seo';
 import { formState } from '@/lib/page-messages';
@@ -156,7 +158,10 @@ function Delivery({ listing, locale, t }: { listing: CatalogListing; locale: Loc
       <ul className="divide-y divide-line rounded-lg border border-line bg-surface text-sm">
         {methods.map((method) => (
           <li key={method.id} className="flex justify-between gap-4 px-4 py-3">
-            <span>{method.title}</span>
+            <div className="space-y-1">
+              <p className="font-medium">{method.title}</p>
+              {method.is_hand_delivery && <Pickup place={pickupPlace(listing)} t={t} />}
+            </div>
             <span className="text-muted">{Number(method.price ?? 0) === 0 ? t('cart.free') : formatMoney(method.price, listing.currency, locale)}</span>
           </li>
         ))}

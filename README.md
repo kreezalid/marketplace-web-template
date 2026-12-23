@@ -33,6 +33,12 @@ KREEZALID_MARKETPLACE_URL=https://acme.mykreezalid.com
 
 `http://localhost:3000` redirects to the visitor's language and renders the categories and listings of the marketplace. A 7-day trial marketplace works as a backend. Signing members in and paying also need a storefront key (`KREEZALID_STOREFRONT_KEY`, below).
 
+## What the marketplace needs
+
+- The Front API open to external fronts, and a storefront key: Kreezalid opens it on request.
+- Stripe Connect Custom, to take card payments on this site. Everything before the payment works without it.
+- No paid app. Reviews appear on seller pages once the marketplace turns on its free reviews app. The address of a collection in person is the one on the listing.
+
 ## Environment variables
 
 | Variable | Required | Purpose |

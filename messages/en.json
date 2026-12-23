@@ -267,5 +267,9 @@
   "api": {
     "toggle": "Show the API calls",
     "label": "API call behind this block"
+  },
+  "pickup": {
+    "at": "Collection point: {address}",
+    "map": "See on a map"
   }
 }
