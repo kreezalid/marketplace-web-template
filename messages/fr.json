@@ -271,6 +271,7 @@
   },
   "pickup": {
     "at": "Lieu de retrait : {address}",
-    "map": "Voir sur une carte"
+    "map": "Voir sur une carte",
+    "unknown": "Le vendeur n'a pas indiqué de lieu de retrait."
   }
 }

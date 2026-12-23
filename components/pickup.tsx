@@ -1,10 +1,10 @@
 import type { Translate } from '@/lib/i18n';
 import type { PickupPlace } from '@/lib/pickup';
 
-/** Where an order is collected in person. */
+/** Where an order is collected in person, or that the seller has not said it. */
 export function Pickup({ place, t }: { place: PickupPlace | null; t: Translate }) {
   if (!place) {
-    return null;
+    return <p className="text-sm text-muted">{t('pickup.unknown')}</p>;
   }
   return (
     <p className="text-sm text-muted">

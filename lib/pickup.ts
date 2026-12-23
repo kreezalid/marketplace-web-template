@@ -3,7 +3,7 @@ import type { CatalogListing } from '@kreezalid/sdk/front';
 export type PickupPlace = {
   /** The listing's address, or its city when the seller gives no more. */
   address: string;
-  /** A map centred on it, only for a full address: a city's position is not a door. */
+  /** A link to a map, only for a full address: a city is not a door. */
   map: string | null;
 };
 
@@ -15,7 +15,11 @@ export function pickupPlace(listing: Pick<CatalogListing, 'address' | 'city' | '
     return city ? { address: city, map: null } : null;
   }
   const [lat, lng] = [Number(listing.lat ?? NaN), Number(listing.lng ?? NaN)];
-  const map = Number.isFinite(lat) && Number.isFinite(lng) ? `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=17/${lat}/${lng}` : null;
+  // A marketplace without an address search has addresses typed as text, and no position.
+  const map =
+    Number.isFinite(lat) && Number.isFinite(lng)
+      ? `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=17/${lat}/${lng}`
+      : `https://www.openstreetmap.org/search?query=${encodeURIComponent(location)}`;
   return { address: location, map };
 }
 

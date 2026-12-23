@@ -271,6 +271,7 @@
   },
   "pickup": {
     "at": "Abholort: {address}",
-    "map": "Auf der Karte ansehen"
+    "map": "Auf der Karte ansehen",
+    "unknown": "Der Verkäufer hat keinen Abholort angegeben."
   }
 }

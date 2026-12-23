@@ -39,7 +39,7 @@ KREEZALID_MARKETPLACE_URL=https://acme.mykreezalid.com
 
 - The Front API open to external fronts, and a storefront key: Kreezalid opens it on request.
 - Stripe Connect Custom, to take card payments on this site. Everything before the payment works without it.
-- No paid app. Reviews appear on seller pages once the marketplace turns on its free reviews app. The address of a collection in person is the one on the listing.
+- No paid app. Reviews appear on seller pages once the marketplace turns on its free reviews app. The address of a collection in person is the one on the listing, as the seller typed it: no maps app is needed.
 
 ## Environment variables
 

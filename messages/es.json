@@ -271,6 +271,7 @@
   },
   "pickup": {
     "at": "Lugar de recogida: {address}",
-    "map": "Ver en un mapa"
+    "map": "Ver en un mapa",
+    "unknown": "El vendedor no ha indicado un lugar de recogida."
   }
 }

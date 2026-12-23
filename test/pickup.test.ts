@@ -9,6 +9,13 @@ test('gives the address of the listing, with a map', () => {
   });
 });
 
+test('without a position, the map searches for the address as typed', () => {
+  assert.equal(
+    pickupPlace({ address: { location: '12 rue du Four, 13002 Marseille' }, lat: null, lng: null })?.map,
+    'https://www.openstreetmap.org/search?query=12%20rue%20du%20Four%2C%2013002%20Marseille',
+  );
+});
+
 test('falls back to the city, without a map, then to nothing', () => {
   assert.deepEqual(pickupPlace({ address: { location: '' }, city: 'Marseille', lat: '43.2965', lng: '5.3698' }), { address: 'Marseille', map: null });
   assert.equal(pickupPlace({ city: null }), null);

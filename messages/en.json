@@ -271,6 +271,7 @@
   },
   "pickup": {
     "at": "Collection point: {address}",
-    "map": "See on a map"
+    "map": "See on a map",
+    "unknown": "The seller has not given a collection point."
   }
 }
