@@ -31,7 +31,7 @@ npm run dev
 KREEZALID_MARKETPLACE_URL=https://acme.mykreezalid.com
 ```
 
-`http://localhost:3000` redirects to the visitor's language and renders the categories and listings of the marketplace. A 7-day trial marketplace works as a backend. Signing members in and paying also need a storefront key (`KREEZALID_STOREFRONT_KEY`, below).
+`http://localhost:3000` redirects to the visitor's language and renders the categories and listings of the marketplace. A 7-day trial marketplace works as a backend: its sample listings are enough to browse. Open `http://localhost:3000/setup` to see what is connected and what is missing. Signing members in and paying also need a storefront key (`KREEZALID_STOREFRONT_KEY`, below).
 
 ## What the marketplace needs
 
@@ -48,6 +48,7 @@ KREEZALID_MARKETPLACE_URL=https://acme.mykreezalid.com
 | `KREEZALID_STOREFRONT_KEY` | for members | Storefront key of the marketplace (`sfk_…`), sent in the `X-Storefront-Key` header. Generated in the back office under Settings → API → Front API, once Kreezalid has opened the marketplace's Front API to external fronts. The public catalog works without it; signing members in needs it. On a marketplace on the Build plan, the key is what opens the Front API while the storefront stays closed to the public. |
 | `KREEZALID_SERVER_SECRET` | recommended | Server secret of the marketplace (`sfs_…`), shown once in the same screen. Sent with the key, it makes the calls count against the key's own rate limit instead of the server's IP address, and lets the API count each visitor apart (see `VISITOR_IP_HEADER`). Kept on the server: it never reaches the browser. |
 | `KREEZALID_SIGNUP_GROUP_ID` | with member groups | Id of the member group new members join, such as the buyers' group. The group must be active and open to sign-ups. Without it, accounts created on this site belong to no group. |
+| `SHOW_SETUP` | no | `true` opens `/setup` on a deployed site. With `npm run dev`, it is always open. |
 | `SHOW_API_CALLS` | no | `true` adds a "Show the API calls" switch to every page: it reveals, on each block, the SDK call and the Front API request behind it. Meant for a demo. |
 | `VISITOR_IP_HEADER` | behind a proxy | The header in which a proxy you trust writes the visitor's IP address, such as `x-real-ip`. With the server secret, the API then limits failed sign-ins per visitor rather than for the whole site. On Vercel, `x-forwarded-for` is used without this setting; elsewhere, without it, no address is sent. Never name a header the visitor can write themselves. |
 

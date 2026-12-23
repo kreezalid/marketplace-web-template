@@ -14,6 +14,13 @@ export function errorMessageKey(code: string | undefined): string | null {
     case 'expired':
     case 'rate_limited':
       return `formErrors.${code}`;
+    // The site is not connected to the marketplace's accounts: see lib/setup.ts.
+    case 'storefront_key_missing':
+    case 'external_access_disabled':
+    case 'invalid_storefront_key':
+    case 'invalid_server_secret':
+    case 'storefront_closed':
+      return 'formErrors.not_connected';
     case 'minLength':
     case 'maxLength':
     case 'password':

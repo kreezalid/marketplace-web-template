@@ -133,7 +133,8 @@
     "rate_limited": "Too many attempts. Wait a few minutes, then try again.",
     "shipping": "This delivery method is not available for this order.",
     "address": "Check the address: every field marked as required is needed.",
-    "generic": "Something went wrong. Check the form and try again."
+    "generic": "Something went wrong. Check the form and try again.",
+    "not_connected": "Accounts are not open on this site yet. If you run it, open /setup on your computer: it says what is missing."
   },
   "cart": {
     "title": "Your cart",
@@ -212,7 +213,7 @@
       "shipping_country": "A delivery method does not ship to your address. Choose another method or another address.",
       "mixed_collection": "An order is collected from two of the seller’s shops. Split it into two carts.",
       "capture_at_checkout": "This order can only be paid on the marketplace’s own site.",
-      "payment_unavailable": "This marketplace does not take card payments on this site."
+      "payment_unavailable": "This marketplace does not take card payments on this site yet. If you run it, connect Stripe Connect in your back office."
     },
     "errors": {
       "accept_terms": "Accept the terms and conditions to pay.",

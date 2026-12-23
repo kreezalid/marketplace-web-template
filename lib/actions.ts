@@ -4,7 +4,7 @@ import { AuthenticationError, type FrontClient, KreezalidError, NotFoundError, V
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { cartKey } from './cart.ts';
-import { signupGroupId } from './config.ts';
+import { signupGroupId, storefrontOptions } from './config.ts';
 import { defaultLocale, type Locale } from './i18n.ts';
 import { formLocale, safeNext, withQuery } from './navigation.ts';
 import { paths } from './paths.ts';
@@ -35,6 +35,16 @@ function reason(error: unknown): string {
     return error.errors[0]?.code ?? error.code;
   }
   return error instanceof KreezalidError ? error.code : 'unknown';
+}
+
+/**
+ * Without a storefront key, the API signs a member in and then refuses every call made with
+ * their token: stop before, rather than leave an account nobody can use on this site.
+ */
+function requireStorefrontKey(back: string, next: string): void {
+  if (!storefrontOptions().storefrontKey) {
+    redirect(withQuery(back, { error: 'storefront_key_missing', next }));
+  }
 }
 
 async function setCartKey(key: string): Promise<void> {
@@ -77,6 +87,7 @@ async function adoptCart(front: FrontClient): Promise<void> {
 export async function signIn(form: FormData): Promise<void> {
   const { locale } = context(form);
   const next = safeNext(form.get('next'), paths.account(locale));
+  requireStorefrontKey(paths.signIn(locale), next);
   const front = await memberClient(locale, { writable: true });
   try {
     await front.auth.login({ email: text(form, 'email'), password: String(form.get('password') ?? '') });
@@ -90,6 +101,7 @@ export async function signIn(form: FormData): Promise<void> {
 export async function signUp(form: FormData): Promise<void> {
   const { locale } = context(form);
   const next = safeNext(form.get('next'), paths.account(locale));
+  requireStorefrontKey(paths.signUp(locale), next);
   const email = text(form, 'email');
   const password = String(form.get('password') ?? '');
   const front = await memberClient(locale, { writable: true });

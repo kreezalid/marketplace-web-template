@@ -67,6 +67,11 @@ export function visitorIp(header: (name: string) => string | null): string | und
   return value ? value : undefined;
 }
 
+/** Whether `/setup` answers: on a developer's computer, or where SHOW_SETUP is `true`. */
+export function showSetup(): boolean {
+  return process.env.NODE_ENV === 'development' || process.env.SHOW_SETUP?.trim() === 'true';
+}
+
 /** Whether the pages can show the Front API call behind each block, for a demo: see components/api-call.tsx. */
 export function showApiCalls(): boolean {
   return process.env.SHOW_API_CALLS?.trim() === 'true';

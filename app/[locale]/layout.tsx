@@ -38,7 +38,8 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
   }
   const t = getTranslator(locale);
   const [categories, requestHeaders, member, cart] = await Promise.all([
-    getCategories(locale),
+    // Without them the header has no menu, and /setup can still say why the marketplace refuses.
+    getCategories(locale).catch(() => []),
     headers(),
     getMember(locale),
     // The header must not fail with the cart: without an answer, it shows no count.

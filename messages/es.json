@@ -133,7 +133,8 @@
     "rate_limited": "Demasiados intentos. Espere unos minutos y vuelva a intentarlo.",
     "shipping": "Este método de envío no está disponible para este pedido.",
     "address": "Revise la dirección: todos los campos obligatorios deben estar completos.",
-    "generic": "Se ha producido un error. Revise el formulario y vuelva a intentarlo."
+    "generic": "Se ha producido un error. Revise el formulario y vuelva a intentarlo.",
+    "not_connected": "Las cuentas aún no están disponibles en este sitio. Si lo gestiona, abra /setup en su ordenador: indica lo que falta."
   },
   "cart": {
     "title": "Su cesta",
@@ -212,7 +213,7 @@
       "shipping_country": "Un método de envío no entrega en tu dirección. Elige otro método u otra dirección.",
       "mixed_collection": "Un pedido se recoge en dos tiendas del vendedor. Divídelo en dos cestas.",
       "capture_at_checkout": "Este pedido solo se puede pagar en el sitio del marketplace.",
-      "payment_unavailable": "Este marketplace no acepta pagos con tarjeta en este sitio."
+      "payment_unavailable": "Este marketplace aún no acepta pagos con tarjeta en este sitio. Si lo gestiona, conecte Stripe Connect en su panel de administración."
     },
     "errors": {
       "accept_terms": "Acepta los términos y condiciones para pagar.",

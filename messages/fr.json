@@ -133,7 +133,8 @@
     "rate_limited": "Trop de tentatives. Patientez quelques minutes, puis réessayez.",
     "shipping": "Ce mode de livraison n'est pas disponible pour cette commande.",
     "address": "Vérifiez l'adresse : tous les champs obligatoires doivent être remplis.",
-    "generic": "Une erreur est survenue. Vérifiez le formulaire et réessayez."
+    "generic": "Une erreur est survenue. Vérifiez le formulaire et réessayez.",
+    "not_connected": "Les comptes ne sont pas encore ouverts sur ce site. Si vous le gérez, ouvrez /setup sur votre ordinateur : la page indique ce qui manque."
   },
   "cart": {
     "title": "Votre panier",
@@ -212,7 +213,7 @@
       "shipping_country": "Un mode de livraison ne livre pas votre adresse. Choisissez un autre mode ou une autre adresse.",
       "mixed_collection": "Une commande est à retirer dans deux boutiques du vendeur. Séparez-la en deux paniers.",
       "capture_at_checkout": "Cette commande ne peut se payer que sur le site de la marketplace.",
-      "payment_unavailable": "Cette marketplace ne prend pas les paiements par carte sur ce site."
+      "payment_unavailable": "Cette marketplace n'accepte pas encore le paiement par carte sur ce site. Si vous la gérez, connectez Stripe Connect dans votre back-office."
     },
     "errors": {
       "accept_terms": "Acceptez les conditions générales pour payer.",

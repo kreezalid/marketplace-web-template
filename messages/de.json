@@ -133,7 +133,8 @@
     "rate_limited": "Zu viele Versuche. Warten Sie einige Minuten und versuchen Sie es dann erneut.",
     "shipping": "Diese Versandart ist für diese Bestellung nicht verfügbar.",
     "address": "Prüfen Sie die Adresse: Alle Pflichtfelder müssen ausgefüllt sein.",
-    "generic": "Ein Fehler ist aufgetreten. Prüfen Sie das Formular und versuchen Sie es erneut."
+    "generic": "Ein Fehler ist aufgetreten. Prüfen Sie das Formular und versuchen Sie es erneut.",
+    "not_connected": "Konten sind auf dieser Website noch nicht verfügbar. Wenn Sie sie betreiben, öffnen Sie /setup auf Ihrem Computer: Dort steht, was fehlt."
   },
   "cart": {
     "title": "Ihr Warenkorb",
@@ -212,7 +213,7 @@
       "shipping_country": "Eine Versandart liefert nicht an Ihre Adresse. Wählen Sie eine andere Versandart oder Adresse.",
       "mixed_collection": "Eine Bestellung wird in zwei Geschäften des Verkäufers abgeholt. Teilen Sie sie auf zwei Warenkörbe auf.",
       "capture_at_checkout": "Diese Bestellung kann nur auf der Website des Marktplatzes bezahlt werden.",
-      "payment_unavailable": "Dieser Marktplatz nimmt auf dieser Website keine Kartenzahlungen an."
+      "payment_unavailable": "Dieser Marktplatz nimmt auf dieser Website noch keine Kartenzahlungen an. Wenn Sie ihn betreiben, verbinden Sie Stripe Connect in Ihrem Backoffice."
     },
     "errors": {
       "accept_terms": "Akzeptieren Sie die Allgemeinen Geschäftsbedingungen, um zu bezahlen.",
